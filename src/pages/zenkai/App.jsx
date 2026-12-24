@@ -1,10 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Reveal, MobileMenu, SiteSwitcher, useMockForm, Marquee, Photo, PhotoCredits } from '../../shared/ui.jsx'
+import { useScroll } from 'motion/react'
 import { MODELS } from './models.js'
 import PHOTOS from '../../shared/photos/zenkai.json'
+import { Stage } from '../../shared/stage.jsx'
+import DotField from '../../shared/dots.jsx'
 
 // three.js arrives as its own chunk once the text is on screen.
 const Yard = lazy(() => import('./scene.jsx'))
+const Teardown = lazy(() => import('./scene.jsx').then((m) => ({ default: m.Teardown })))
 
 function Mark() {
   return (
@@ -238,9 +242,23 @@ const PARTS = [
   ['Spares', 'Every part is sold on its own for ten years after a model ends. Arms cost €6 a pair.'],
 ]
 
-function Inside() {
+function Inside({ model }) {
+  const ref = useRef(null)
+  const m = MODELS.find((x) => x.id === model)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   return (
     <section id="inside" className="bg-ink text-paper">
+      <div ref={ref} className="relative h-[260vh]">
+        <div className="sticky top-0 h-[100svh] overflow-hidden">
+          <DotField size={(u, v, t, near) => 0.3 + 0.22 * Math.sin(Math.hypot((u - 0.5) * 2, v - 0.55) * 14 - t * 1.6) + near * 0.6} colors={['oklch(33% 0.014 265)']} gap={26} max={0.3} className="absolute inset-0 h-full w-full" />
+          <p className="h wrap pointer-events-none absolute inset-x-0 top-[max(5.5rem,11svh)] text-center text-[clamp(2.6rem,6.4vw,6.4rem)] leading-[0.95]">
+            Four screws <span className="text-hot">and it opens</span>
+          </p>
+          <Stage className="absolute inset-0 top-[24svh]" label={`The ${m.name} coming apart as you scroll: shell, wheels, battery, motor and shocks`}>
+            {(live) => <Teardown model={m} progress={scrollYProgress} live={live} />}
+          </Stage>
+        </div>
+      </div>
       <div className="wrap grid gap-10 py-[clamp(4.5rem,10vw,9rem)] md:grid-cols-12 md:items-center">
         <Reveal className="md:col-span-6">
           <Photo manifest={PHOTOS} name="bench" alt="An off-road buggy at speed on dirt, its long shocks and suspension arms showing" sizes="(min-width: 768px) 46vw, 92vw" className="aspect-[4/3] rounded-[28px]" />
@@ -381,6 +399,12 @@ function Footer() {
         </div>
         <div className="text-[0.9rem] text-paper/70 md:col-span-6 md:col-start-7">
           <p>Zenkai is an invented company. The cars, prices, dates and address are fictional, and the order form sends nothing. The photographs show real radio-controlled cars, not Zenkai products.</p>
+          <p className="mt-4">
+            The Kite's shell: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" rel="noreferrer" className="underline underline-offset-2">
+            Car Concept
+          </a>{' '}
+          by Khronos Group and Unity Fan, CC BY 4.0, recoloured and with its logos removed.
+          </p>
           <PhotoCredits manifest={PHOTOS} className="mt-4" />
         </div>
       </div>
@@ -404,7 +428,7 @@ export default function App() {
           ))}
         </Marquee>
         <Cars model={model} setModel={setModel} />
-        <Inside />
+        <Inside model={model} />
         <YardDays />
         <Order model={model} setModel={setModel} />
       </main>

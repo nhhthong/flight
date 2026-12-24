@@ -1,32 +1,29 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 'motion/react'
-import { MobileMenu, SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
+import { lazy, useRef, useState } from 'react'
+import { AnimatePresence, motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 'motion/react'
+import { MobileMenu, Reveal, SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
+import { Stage } from '../../shared/stage.jsx'
+import DotField from '../../shared/dots.jsx'
+import { COLOURS } from './colours.js'
 
-const COLOURS = [
-  { id: 'basalt', name: 'Basalt', a: '#3b3f47', b: '#191b1f', edge: '#4a4e57', line: 'Bead-blasted glass that hides fingerprints.' },
-  { id: 'moss', name: 'Moss', a: '#6f7d68', b: '#3b4739', edge: '#7f8c78', line: 'A grey green taken from lichen on wet stone.' },
-  { id: 'dune', name: 'Dune', a: '#e0cdb2', b: '#b89b78', edge: '#e9dac4', line: 'Warm sand, with a frame one shade lighter.' },
-  { id: 'glacier', name: 'Glacier', a: '#e6eef3', b: '#b4c5d1', edge: '#f1f6f9', line: 'Near white with a cold blue in the shadows.' },
-]
+// three.js loads as its own chunk after the text has painted.
+const scene = (name) => lazy(() => import('./phone.jsx').then((m) => ({ default: m[name] })))
+const FilmScene = scene('FilmScene')
+const ExplodedScene = scene('ExplodedScene')
+const ColourScene = scene('ColourScene')
 
 /* ------------------------------------------------------------- the phone */
 
 function PhoneBack({ c }) {
   return (
     <div className="face absolute inset-0 overflow-hidden rounded-[13%/6%]" style={{ background: `linear-gradient(155deg, ${c.a}, ${c.b})`, transform: 'rotateY(180deg) translateZ(5px)', boxShadow: `inset 0 0 0 2px ${c.edge}` }}>
-      <div className="absolute left-[9%] top-[4.5%] aspect-square w-[54%] rounded-full" style={{ background: `radial-gradient(circle at 35% 30%, ${c.edge}, ${c.b} 75%)`, boxShadow: 'inset 0 0 0 2px rgb(255 255 255 / .12), 0 6px 14px rgb(0 0 0 / .35)' }}>
-        {[
-          ['18%', '14%', '34%'],
-          ['50%', '50%', '34%'],
-          ['14%', '54%', '30%'],
-        ].map(([l, t, w], i) => (
-          <span key={i} className="absolute aspect-square rounded-full" style={{ left: l, top: t, width: w, background: 'radial-gradient(circle at 40% 35%, #3b4a66 0, #0b0f18 45%, #020305 70%)', boxShadow: '0 0 0 3px #0a0c10, 0 0 0 4px rgb(255 255 255 / .18)' }}>
-            <i className="absolute left-[30%] top-[24%] h-[14%] w-[14%] rounded-full bg-white/50" />
-          </span>
+      <div className="absolute inset-x-[5%] top-[2.6%] h-[27%] rounded-[22%/38%]" style={{ background: `linear-gradient(150deg, ${c.edge}, ${c.b})`, boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / .14), 0 6px 14px rgb(0 0 0 / .35)' }}>
+        {[['7%', '5%'], ['7%', '52%'], ['35%', '28%']].map(([l, t], i) => (
+          <span key={i} className="absolute aspect-square w-[25%] rounded-full" style={{ left: l, top: t, background: 'radial-gradient(circle at 40% 35%, #3b4a66 0, #0b0f18 45%, #020305 70%)', boxShadow: '0 0 0 2px rgb(255 255 255 / .3)' }} />
         ))}
-        <span className="absolute left-[62%] top-[20%] h-[9%] w-[9%] rounded-full bg-[#f3e7c4]" />
+        <span className="absolute left-[78%] top-[20%] aspect-square w-[9%] rounded-full bg-[#f3e7c4]" />
+        <span className="absolute left-[78%] top-[66%] aspect-square w-[9%] rounded-full bg-[#0a0506]" />
       </div>
-      <span className="absolute bottom-[7%] left-1/2 -translate-x-1/2 text-[0.8em] font-medium tracking-[0.02em] opacity-55" style={{ color: c.id === 'basalt' || c.id === 'moss' ? '#fff' : '#1b1d22' }}>
+      <span className="absolute top-[61%] left-1/2 -translate-x-1/2 text-[0.8em] font-medium tracking-[0.02em] opacity-55" style={{ color: c.id === 'basalt' || c.id === 'moss' ? '#fff' : '#1b1d22' }}>
         orvo
       </span>
     </div>
@@ -63,7 +60,7 @@ function HomeScreen() {
   )
 }
 
-/** A CSS-built handset with a front, a back and two edges. `w` is its width in px or any CSS length. */
+/** A flat stand-in for the 3D phone, shown while it loads and where WebGL is missing. */
 function Phone({ colour = COLOURS[0], w = 300, rotateY, rotateZ, children, className = '' }) {
   const width = typeof w === 'number' ? `${w}px` : w
   return (
@@ -99,7 +96,7 @@ function Logo() {
 function Nav() {
   const links = [['#camera', 'Camera'], ['#battery', 'Battery'], ['#colours', 'Colours'], ['#compare', 'Compare'], ['#makers', 'Makers']]
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-paper/90">
+    <header className="fixed inset-x-0 top-0 z-50 bg-paper/70 backdrop-blur-lg">
       <div className="wrap flex h-16 items-center justify-between">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] font-medium text-ink-2 md:flex">
@@ -120,37 +117,6 @@ function Nav() {
   )
 }
 
-/* ------------------------------------------------------------------ hero */
-
-function Hero() {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], [0, -90])
-  const rz = useTransform(scrollYProgress, [0, 1], [-7, 4])
-  const ry = useTransform(scrollYProgress, [0, 1], [-24, 10])
-  return (
-    <section id="top" ref={ref} className="relative overflow-hidden">
-      <div className="wrap grid min-h-[100svh] items-center gap-10 pb-10 pt-24 md:grid-cols-12 md:gap-6 md:pt-16">
-        <motion.div className="md:col-span-7" initial={{ opacity: 0.6 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
-          <h1 className="h text-[clamp(2.6rem,6.2vw,5.6rem)]">Orvo N9, a phone with a 5x periscope camera</h1>
-          <p className="mt-7 max-w-[40ch] text-[1.15rem] text-ink-2">A 6.7-inch 144 Hz display and a battery that fills in 31 minutes. From €549, shipping 14 November.</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#order" className="btn">
-              Pre-order the N9
-            </a>
-            <a href="#compare" className="btn btn-2">
-              Compare the models
-            </a>
-          </div>
-        </motion.div>
-        <motion.div className="flex justify-center md:col-span-5" style={{ y }} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}>
-          <Phone w="min(62vw, 38svh, 330px)" rotateY={ry} rotateZ={rz} />
-        </motion.div>
-      </div>
-    </section>
-  )
-}
-
 /* ------------------------------------------------------- scene 1: a turn */
 
 function Chapter({ p, range, children, className = '' }) {
@@ -168,50 +134,60 @@ function Chapter({ p, range, children, className = '' }) {
   )
 }
 
-function Turn() {
+const SIDE = 'inset-x-0 top-[11svh] md:inset-x-auto md:left-0 md:top-1/2 md:w-[27%] md:-translate-y-1/2'
+const FIGURE = 'inset-x-0 bottom-[11svh] md:inset-x-auto md:bottom-auto md:right-0 md:top-1/2 md:w-[24%] md:-translate-y-1/2'
+const TURNS = [
+  [[0.2, 0.46], 'A back of matte glass', 'Three lenses sit in one bar as wide as the phone, so it lies flat on a table without rocking.', '182 g', 'with the battery in'],
+  [[0.46, 0.73], 'An aluminium frame, 7.6 mm thin', 'Milled from one block of recycled aluminium, then sealed to IP68.', '7.6 mm', 'at its thickest point'],
+  [[0.73, 1], 'A display you can read at noon', '6.7 inches of OLED at 144 Hz, with a border of 1.1 mm on every side.', '4,500', 'nits at peak brightness'],
+]
+
+/** The first screen and the turn after it are one shot: the same phone, moved by the scroll. */
+function Film() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const p = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 })
-  const ry = useTransform(p, [0, 0.3, 0.48, 0.64, 1], [204, 162, 52, 34, 0])
-  const rz = useTransform(p, [0, 0.5, 1], [8, -4, 0])
-  const scale = useTransform(p, [0, 0.5, 0.85, 1], [0.92, 1, 1.12, 1.12])
-  const meter = useTransform(scrollYProgress, [0, 1], [0, 1])
+  const meter = useTransform(scrollYProgress, [0.16, 1], [0, 1])
+  const markY = useTransform(scrollYProgress, [0, 0.22], ['0%', '-60%'])
+  const markO = useTransform(scrollYProgress, [0, 0.18], [1, 0])
   return (
-    <section ref={ref} className="relative h-[380vh]" aria-label="The N9 from back to front">
-      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
-        <div className="wrap relative h-full">
-          <motion.div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:left-[50%]" style={{ scale }}>
-            <Phone w="min(56vw, 36svh, 310px)" rotateY={ry} rotateZ={rz} />
-          </motion.div>
-
-          <Chapter p={scrollYProgress} range={[0, 0.34]} className="inset-x-0 top-[12svh] md:inset-x-auto md:left-0 md:top-1/2 md:w-[30%] md:-translate-y-1/2">
-            <h2 className="h text-[clamp(1.9rem,3.6vw,3.2rem)]">A back of matte glass</h2>
-            <p className="mt-4 max-w-[30ch] text-ink-2">Three lenses share one disc, set flush enough that the phone lies flat on a table.</p>
+    <section id="top" ref={ref} className="relative h-[560vh]">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div className="glow absolute inset-0" aria-hidden="true" />
+        <motion.p className="mega" style={{ y: markY, opacity: markO }} aria-hidden="true">
+          N9
+        </motion.p>
+        <Stage className="absolute inset-0" label="The Orvo N9 turning from its screen to its back, its edge and its screen again" fallback={<div className="grid h-full place-items-center md:pl-[36%]"><Phone w="min(56vw, 32svh, 300px)" rotateY={-24} rotateZ={-6} /></div>}>
+          {(live) => <FilmScene progress={scrollYProgress} live={live} />}
+        </Stage>
+        <motion.div style={{ opacity: markO }} className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-paper via-paper/70 via-55% to-transparent md:hidden" aria-hidden="true" />
+        <div className="wrap pointer-events-none relative h-full">
+          <Chapter p={scrollYProgress} range={[0, 0.19]} className="inset-x-0 bottom-[max(6rem,11svh)] md:bottom-[9svh]">
+            <h1 className="h max-w-[12ch] text-[clamp(2.3rem,5.2vw,5rem)]">Orvo N9, a phone with a 5x periscope camera</h1>
+            <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+              <p className="max-w-[40ch] text-[1.1rem] text-ink-2">A 6.7-inch 144 Hz display and a battery that fills in 31 minutes. From €549, shipping 14 November.</p>
+              <div className="pointer-events-auto flex flex-wrap gap-3">
+                <a href="#order" className="btn">
+                  Pre-order the N9
+                </a>
+                <a href="#compare" className="btn btn-2">
+                  Compare the models
+                </a>
+              </div>
+            </div>
           </Chapter>
-          <Chapter p={scrollYProgress} range={[0, 0.34]} className="inset-x-0 bottom-[9svh] md:inset-x-auto md:bottom-auto md:right-0 md:top-1/2 md:w-[22%] md:-translate-y-1/2">
-            <p className="fig text-[clamp(3rem,6vw,5.4rem)]">182 g</p>
-            <p className="label mt-2">with the battery in</p>
-          </Chapter>
-
-          <Chapter p={scrollYProgress} range={[0.34, 0.66]} className="inset-x-0 top-[12svh] md:inset-x-auto md:left-0 md:top-1/2 md:w-[30%] md:-translate-y-1/2">
-            <h2 className="h text-[clamp(1.9rem,3.6vw,3.2rem)]">An aluminium frame, 7.6 mm thin</h2>
-            <p className="mt-4 max-w-[30ch] text-ink-2">Milled from one block of recycled aluminium, then sealed to IP68.</p>
-          </Chapter>
-          <Chapter p={scrollYProgress} range={[0.34, 0.66]} className="inset-x-0 bottom-[9svh] md:inset-x-auto md:bottom-auto md:right-0 md:top-1/2 md:w-[22%] md:-translate-y-1/2">
-            <p className="fig text-[clamp(3rem,6vw,5.4rem)]">7.6 mm</p>
-            <p className="label mt-2">at its thickest point</p>
-          </Chapter>
-
-          <Chapter p={scrollYProgress} range={[0.66, 1]} className="inset-x-0 top-[12svh] md:inset-x-auto md:left-0 md:top-1/2 md:w-[30%] md:-translate-y-1/2">
-            <h2 className="h text-[clamp(1.9rem,3.6vw,3.2rem)]">A display you can read at noon</h2>
-            <p className="mt-4 max-w-[30ch] text-ink-2">6.7 inches of OLED at 144 Hz, with a border of 1.1 mm on every side.</p>
-          </Chapter>
-          <Chapter p={scrollYProgress} range={[0.66, 1]} className="inset-x-0 bottom-[9svh] md:inset-x-auto md:bottom-auto md:right-0 md:top-1/2 md:w-[22%] md:-translate-y-1/2">
-            <p className="fig text-[clamp(3rem,6vw,5.4rem)]">4,500</p>
-            <p className="label mt-2">nits at peak brightness</p>
-          </Chapter>
-
-          <div className="absolute inset-x-0 bottom-6 h-[2px] bg-rule-2" aria-hidden="true">
+          {TURNS.map(([range, title, text, fig, unit]) => (
+            <div key={title}>
+              <Chapter p={scrollYProgress} range={range} className={SIDE}>
+                <h2 className="h text-[clamp(1.9rem,3.6vw,3.2rem)]">{title}</h2>
+                <p className="mt-4 max-w-[30ch] text-ink-2">{text}</p>
+              </Chapter>
+              <Chapter p={scrollYProgress} range={range} className={FIGURE}>
+                <p className="fig text-[clamp(3rem,6vw,5.4rem)]">{fig}</p>
+                <p className="label mt-2">{unit}</p>
+              </Chapter>
+            </div>
+          ))}
+          <div className="absolute inset-x-0 bottom-5 h-[2px] bg-rule max-md:hidden" aria-hidden="true">
             <motion.div className="h-full origin-left bg-azure" style={{ scaleX: meter }} />
           </div>
         </div>
@@ -296,44 +272,36 @@ function Zoom() {
   ]
   return (
     <section id="camera" ref={ref} className="relative h-[420vh]">
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-paper-2">
-        <div className="wrap grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-5 pb-6 pt-20 md:grid-cols-12 md:grid-rows-1 md:items-center md:gap-6 md:pt-16">
-          <div className="md:col-span-4">
-            <h2 className="h text-[clamp(1.9rem,3.6vw,3.2rem)]">Three lenses, from 0.6x to 10x</h2>
-            <p className="mt-4 hidden max-w-[32ch] text-ink-2 md:block">Keep scrolling. The frame closes in on the lighthouse 2 km across the bay, and the lens changes as it goes.</p>
-            <ul className="mt-6 hidden md:block">
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-black">
+        <div className="view">
+          <motion.div className="absolute inset-0" style={{ scale, transformOrigin: '79.5% 59.6%' }}>
+            <NightHarbour />
+          </motion.div>
+        </div>
+        <div className="view-shade absolute inset-0" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-x-[var(--gutter)] bottom-6 top-[5.5rem]" aria-hidden="true">
+          {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'bottom-0 left-0 border-b border-l', 'bottom-0 right-0 border-b border-r'].map((c) => (
+            <i key={c} className={`absolute h-7 w-7 border-ink/70 ${c}`} />
+          ))}
+        </div>
+        <div className="wrap relative flex h-full flex-col justify-between pb-14 pt-28">
+          <div>
+            <h2 className="h max-w-[12ch] text-[clamp(2rem,4.6vw,4.2rem)]">Three lenses, from 0.6x to 10x</h2>
+            <p className="mt-4 max-w-[34ch] text-ink-2">Keep scrolling. The frame closes in on the lighthouse 2 km across the bay, and the lens changes as it goes.</p>
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+            <p className="fig text-[clamp(4.5rem,13vw,12rem)]" aria-live="off">
+              {z.toFixed(1)}x
+            </p>
+            <ul className="flex w-full max-w-[34rem] flex-col md:pb-2">
               {LENSES.map(([x, n, spec], i) => (
-                <li key={x} className={`flex items-baseline gap-4 border-t border-rule py-3 transition-colors duration-200 last:border-b ${lens === i ? 'text-ink' : 'text-muted'}`}>
+                <li key={x} className={`flex items-baseline gap-4 border-t py-2.5 transition-colors duration-300 ${lens === i ? 'border-azure text-ink' : 'border-ink/20 text-ink/55'}`}>
                   <span className="w-12 font-medium tabular-nums">{x}</span>
                   <span className="font-medium">{n}</span>
                   <span className="ml-auto text-[0.875rem]">{spec}</span>
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="flex min-h-0 items-center md:col-span-8">
-            <div className="relative mx-auto aspect-[8/5] max-h-full w-full overflow-hidden bg-black">
-              <motion.div className="absolute inset-0" style={{ scale, transformOrigin: '79.5% 59.6%' }}>
-                <NightHarbour />
-              </motion.div>
-              {/* viewfinder marks */}
-              <div className="pointer-events-none absolute inset-4 md:inset-6" aria-hidden="true">
-                {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'bottom-0 left-0 border-b border-l', 'bottom-0 right-0 border-b border-r'].map((c) => (
-                  <i key={c} className={`absolute h-6 w-6 border-ink/80 ${c}`} />
-                ))}
-              </div>
-              <p className="fig absolute left-6 top-6 text-[clamp(2.4rem,5vw,4.4rem)] md:left-10 md:top-10" aria-live="off">
-                {z.toFixed(1)}x
-              </p>
-              <div className="absolute inset-x-6 bottom-6 flex items-center gap-2 md:inset-x-10 md:bottom-9">
-                {LENSES.map(([x], i) => (
-                  <span key={x} className={`grid h-10 min-w-12 place-items-center px-3 text-[0.875rem] font-medium tabular-nums transition-colors duration-200 ${lens === i ? 'bg-ink text-azure-ink' : 'bg-paper/70 text-ink'}`}>
-                    {x}
-                  </span>
-                ))}
-                <span className="ml-auto text-[0.875rem] font-medium text-ink-2">{LENSES[lens][1]} lens</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -342,6 +310,14 @@ function Zoom() {
 }
 
 /* --------------------------------------------------------------- battery */
+
+/** One dot of the battery: lit and breathing behind the charge line, small and dark ahead of it. */
+function cell(u, v, t, near, charge) {
+  const edge = charge * 1.06 + Math.sin(v * 7 + t * 2.2) * 0.018 * (charge < 1 ? 1 : 0)
+  if (u > edge) return [0.34 + near * 0.5, 0]
+  const front = Math.max(0, 1 - (edge - u) * 9) * (charge < 1 ? 1 : 0)
+  return [0.66 + 0.2 * Math.sin(u * 16 - t * 3 + v * 3) + front * 0.35 + near * 0.4, 1]
+}
 
 function Battery() {
   const ref = useRef(null)
@@ -365,9 +341,7 @@ function Battery() {
               <span className="label block">on the 100 W charger</span>
             </p>
           </div>
-          <div className="mt-6 h-[2px] bg-rule-2">
-            <motion.div className="h-full origin-left bg-azure" style={{ scaleX: p }} />
-          </div>
+          <DotField size={(u, v, t, near) => cell(u, v, t, near, p.get())} colors={['--color-rule-2', '--color-azure']} gap={13} max={0.42} reach={90} className="mt-7 block h-[clamp(130px,16vw,210px)] w-full" />
           <dl className="mt-10">
             {[
               ['A day of use', '1 day 14 hours on one charge'],
@@ -399,39 +373,33 @@ const INSIDE = [
 
 function Inside() {
   const ref = useRef(null)
-  const track = useRef(null)
-  const [dist, setDist] = useState(0)
-  useLayoutEffect(() => {
-    const measure = () => track.current && setDist(Math.max(0, track.current.scrollWidth - track.current.parentElement.clientWidth))
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [])
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const x = useTransform(scrollYProgress, [0.05, 0.95], [0, -dist])
+  const [i, setI] = useState(0)
+  useMotionValueEvent(scrollYProgress, 'change', (p) => setI(Math.min(INSIDE.length - 1, Math.max(0, Math.floor(((p - 0.12) / 0.88) * INSIDE.length)))))
+  const [fig, name, text] = INSIDE[i]
   return (
-    <section ref={ref} className="relative h-[340vh]" aria-label="Inside the N9">
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden bg-paper-2">
-        <div className="wrap">
-          <h2 className="h text-[clamp(1.9rem,3.6vw,3.2rem)]">Five parts inside the N9</h2>
-        </div>
-        <div className="wrap mt-10 md:mt-14">
-          <motion.ol ref={track} className="flex w-max gap-4 md:gap-6" style={{ x }}>
-            {INSIDE.map(([fig, name, text], i) => (
-              <li key={name} className="flex h-[min(52svh,440px)] w-[78vw] flex-col justify-between bg-paper-3 p-7 md:w-[min(40vw,520px)] md:p-9">
-                <p className="flex items-baseline justify-between">
-                  <span className="text-[1.15rem] font-medium">{name}</span>
-                  <span className="label tabular-nums">
-                    {i + 1} of {INSIDE.length}
-                  </span>
-                </p>
-                <div>
-                  <p className="fig text-[clamp(3.2rem,6.4vw,5.6rem)]">{fig}</p>
-                  <p className="mt-5 max-w-[34ch] text-ink-2">{text}</p>
-                </div>
-              </li>
-            ))}
-          </motion.ol>
+    <section ref={ref} className="relative h-[480vh] bg-paper-2" aria-label="Inside the N9">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <DotField size={(u, v, t, near) => 0.16 + 0.1 * Math.sin(u * 9 + v * 7 - t) + near * 0.5} colors={['--color-rule-2']} gap={30} max={0.16} className="absolute inset-0 h-full w-full" />
+        <Stage className="absolute inset-0" label="The N9 taken apart: glass, display, vapour chamber, board, frame, battery, seal and back">
+          {(live) => <ExplodedScene progress={scrollYProgress} active={i} live={live} />}
+        </Stage>
+        <div className="wrap pointer-events-none relative flex h-full flex-col justify-between pb-[max(5.5rem,9svh)] pt-28 md:pb-[9svh]">
+          <h2 className="h text-[clamp(1.9rem,3.6vw,3.2rem)] md:max-w-[10ch]">Five parts inside the N9</h2>
+          <div className="md:w-[42%]" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={name} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
+                <p className="font-medium text-azure">{name}</p>
+                <p className="fig mt-3 text-[clamp(3.6rem,8.4vw,7.6rem)]">{fig}</p>
+                <p className="mt-5 min-h-[5.2rem] max-w-[36ch] text-ink-2">{text}</p>
+              </motion.div>
+            </AnimatePresence>
+            <div className="mt-4 flex gap-2" aria-hidden="true">
+              {INSIDE.map((x, k) => (
+                <span key={x[1]} className={`h-[2px] flex-1 transition-colors duration-300 ${k <= i ? 'bg-azure' : 'bg-rule-2'}`} />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -443,17 +411,14 @@ function Inside() {
 function Colours() {
   const [sel, setSel] = useState(0)
   const c = COLOURS[sel]
-  const ry = useSpring(180, { stiffness: 80, damping: 16 })
-  useEffect(() => {
-    ry.set(180 + (sel % 2 ? 14 : -14))
-  }, [sel, ry])
   return (
-    <section id="colours" className="wrap py-28 md:py-44">
-      <div className="grid items-center gap-12 md:grid-cols-12 md:gap-6">
-        <div className="flex justify-center md:col-span-5 md:col-start-2">
-          <Phone colour={c} w="min(58vw, 300px)" rotateY={ry} />
-        </div>
-        <div className="md:col-span-5 md:col-start-8">
+    <section id="colours" className="relative overflow-hidden" style={{ '--c': c.a }}>
+      <div className="tint absolute inset-0" aria-hidden="true" />
+      <div className="wrap relative grid items-center md:min-h-[100svh] md:grid-cols-12 md:gap-6">
+        <Stage className="h-[62svh] md:col-span-7 md:h-[100svh]" label={`The back of the N9 in ${c.name}`} fallback={<div className="grid h-full place-items-center"><Phone colour={c} w="min(50vw, 28svh, 280px)" rotateY={180} /></div>}>
+          {(live) => <ColourScene colour={sel} live={live} />}
+        </Stage>
+        <div className="max-md:pb-28 md:col-span-5">
           <h2 className="h text-[clamp(2.2rem,4.6vw,4rem)]">Four colours of matte glass</h2>
           <p className="fig mt-10 text-[clamp(2.6rem,5vw,4.4rem)]">{c.name}</p>
           <p className="mt-3 text-ink-2">{c.line}</p>
@@ -466,7 +431,7 @@ function Colours() {
                 aria-checked={sel === i}
                 aria-label={x.name}
                 onClick={() => setSel(i)}
-                className={`h-14 w-14 transition-transform duration-150 active:scale-95 ${sel === i ? 'outline outline-2 outline-offset-4 outline-ink' : 'hover:-translate-y-0.5'}`}
+                className={`h-14 w-14 rounded-full transition-transform duration-150 active:scale-95 ${sel === i ? 'outline outline-2 outline-offset-4 outline-ink' : 'hover:-translate-y-0.5'}`}
                 style={{ background: `linear-gradient(155deg, ${x.a}, ${x.b})` }}
               />
             ))}
@@ -562,7 +527,7 @@ function Seg({ label, options, value, onChange }) {
       <legend className="label">{label}</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {options.map((o) => (
-          <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)} className={`min-h-[46px] px-4 font-medium transition-colors duration-150 ${value === o ? 'bg-ink text-azure-ink' : 'text-ink shadow-[inset_0_0_0_1px_var(--color-rule-2)] hover:bg-paper-3'}`}>
+          <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)} className={`min-h-[46px] rounded-full px-5 font-medium transition-colors duration-150 ${value === o ? 'bg-ink text-azure-ink' : 'text-ink shadow-[inset_0_0_0_1px_var(--color-rule-2)] hover:bg-paper-3'}`}>
             {o}
           </button>
         ))}
@@ -648,8 +613,7 @@ export default function App() {
     <>
       <Nav />
       <main>
-        <Hero />
-        <Turn />
+        <Film />
         <Zoom />
         <Battery />
         <Inside />

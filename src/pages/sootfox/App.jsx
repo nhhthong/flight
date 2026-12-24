@@ -1,6 +1,10 @@
-import { useRef, useState } from 'react'
+import { lazy, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { MobileMenu, SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
+import { Stage } from '../../shared/stage.jsx'
+import DotField from '../../shared/dots.jsx'
+
+const FoxScene = lazy(() => import('./fox.jsx'))
 
 const FILL = {
   pink: 'bg-pink text-white',
@@ -89,7 +93,9 @@ function Pile() {
 
 function Hero() {
   return (
-    <section id="top" className="wrap grid items-center gap-10 pb-16 pt-8 md:min-h-[calc(100svh-72px)] md:grid-cols-12 md:gap-6 md:py-8">
+    <section id="top" className="relative overflow-hidden">
+      <DotField size={(u, v, t, near) => Math.max(0, (u - 0.42) * 1.05 + (v - 0.5) * 0.5 + Math.sin(u * 7 - v * 5 + t * 0.8) * 0.1) + near * 0.5} colors={['oklch(88.5% 0.045 40)']} gap={21} max={0.52} className="absolute inset-0 h-full w-full" />
+      <div className="wrap relative grid items-center gap-10 pb-16 pt-8 md:min-h-[calc(100svh-72px)] md:grid-cols-12 md:gap-6 md:py-8">
       <div className="md:col-span-6">
         <h1 className="h text-[clamp(2.3rem,4.9vw,4.5rem)]">Cosy management games from Ghent</h1>
         <p className="mt-6 max-w-[36ch] text-[1.2rem]">Sootfox makes small, warm games about running things: a noodle stall, a parcel round, a tidal garden.</p>
@@ -105,6 +111,7 @@ function Hero() {
       </div>
       <div className="md:col-span-6">
         <Pile />
+      </div>
       </div>
     </section>
   )
@@ -257,11 +264,18 @@ function How() {
 /* ------------------------------------------------------------- statement */
 
 function Statement() {
+  const [hop, setHop] = useState(0)
   return (
-    <section className="bg-ink text-paper">
-      <div className="wrap relative py-20 md:py-28">
-        <p className="h max-w-[18ch] text-[clamp(2.2rem,5.4vw,4.5rem)]">Nobody here has shipped a game on a weekend</p>
-        <span className="diecut absolute right-0 top-8 rotate-6 bg-lime px-5 py-3 font-bold text-ink md:right-10 md:top-14">8 years, 3 launches</span>
+    <section className="relative overflow-hidden bg-ink text-paper">
+      <DotField size={(u, v, t, near) => 0.75 * Math.max(0, 1 - Math.hypot((u - 0.74) * 1.7, v - 0.5) * 1.5) + 0.12 * Math.sin(Math.hypot((u - 0.74) * 2, v - 0.5) * 16 - t * 2.4) + near * 0.4} colors={['--color-pink-deep']} gap={24} max={0.56} className="absolute inset-0 h-full w-full" />
+      <div className="wrap relative grid items-center gap-6 py-16 md:grid-cols-12 md:py-12">
+        <div className="md:col-span-6">
+          <p className="h max-w-[18ch] text-[clamp(2.2rem,5.4vw,4.5rem)]">Nobody here has shipped a game on a weekend</p>
+          <span className="diecut mt-9 inline-block -rotate-3 bg-lime px-5 py-3 font-bold text-ink">8 years, 3 launches</span>
+        </div>
+        <button type="button" onClick={() => setHop((n) => n + 1)} aria-label="Make the fox jump" className="h-[clamp(320px,46vw,580px)] w-full md:col-span-6">
+          <Stage className="h-full w-full">{(live) => <FoxScene live={live} hop={hop} />}</Stage>
+        </button>
       </div>
     </section>
   )

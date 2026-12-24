@@ -1,8 +1,11 @@
-import { useRef, useState } from 'react'
+import { lazy, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Reveal, SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import PHOTOS from '../../shared/photos/shiosai.json'
 import Drift from './drift.jsx'
+import { Stage } from '../../shared/stage.jsx'
+
+const TideScene = lazy(() => import('./tide.jsx'))
 
 function Mark({ className = '' }) {
   return (
@@ -293,6 +296,28 @@ function CounterRoom() {
   )
 }
 
+/* ------------------------------------------------------------------- tide */
+
+function Tide() {
+  return (
+    <section className="relative h-[92svh] min-h-[560px] overflow-hidden" aria-labelledby="tide-h">
+      <Stage className="absolute inset-0">{(live) => <TideScene live={live} />}</Stage>
+      <div className="absolute inset-0 bg-gradient-to-t from-sumi via-sumi/75 via-35% to-transparent to-60% md:bg-[radial-gradient(ellipse_38%_60%_at_16%_82%,color-mix(in_oklab,var(--color-sumi)_88%,transparent),transparent)]" aria-hidden="true" />
+      <div className="wrap pointer-events-none relative flex h-full items-end justify-between gap-6 pb-[clamp(2.5rem,7vw,6rem)]">
+        <Reveal>
+          <h2 id="tide-h" className="h max-w-[11ch] text-[clamp(2.6rem,7vw,6.4rem)]">
+            Shiosai is the sound <em>of the tide</em>
+          </h2>
+          <p className="mt-5 max-w-[40ch] text-washi-2">After the last sitting the chef opens the door to the canal. If the wind is right, you hear it.</p>
+        </Reveal>
+        <p className="tate jp text-[clamp(2.6rem,6vw,5.4rem)] leading-none text-washi/90" lang="ja" aria-hidden="true">
+          潮騒
+        </p>
+      </div>
+    </section>
+  )
+}
+
 /* ---------------------------------------------------------------- reserve */
 
 const TIMES = ['18:00', '20:45']
@@ -424,6 +449,7 @@ export default function App() {
         <Menu />
         <Plates />
         <CounterRoom />
+        <Tide />
         <Reserve />
       </main>
       <Footer />

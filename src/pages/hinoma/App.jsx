@@ -3,6 +3,7 @@ import { useScroll, useMotionValueEvent } from 'motion/react'
 import { MobileMenu, SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import PHOTOS from '../../shared/photos/hinoma.json'
 import { GLAZES } from './glazes.js'
+import DotField from '../../shared/dots.jsx'
 
 // three.js is the heaviest thing on the page: it loads as its own chunk after the text has painted.
 const scenes = () => import('./scene.jsx')
@@ -137,10 +138,24 @@ function Hero() {
 
 /* ------------------------------------------------------------- statement */
 
+// One dot per piece in a full kiln. About one in nine catches, glows and goes to ash.
+const lost = (u, v) => {
+  const n = Math.sin(Math.floor(u * 997) * 12.9898 + Math.floor(v * 991) * 78.233) * 43758.5453
+  return n - Math.floor(n)
+}
+function piece(u, v, t, near) {
+  const n = lost(u, v)
+  if (n > 1 / 9) return [0.62 + near * 0.35, 0]
+  const k = (t * 0.22 + n * 40) % 1 // each burns on its own clock
+  return [0.35 + 0.75 * Math.sin(k * Math.PI) + 0.08 * Math.sin(t * 9 + n * 90) + near * 0.4, 1]
+}
+
 function Statement() {
   const t = useT()
   return (
     <section className="wrap py-24 md:py-40">
+      <DotField size={piece} colors={['--color-pencil', 'oklch(63% 0.2 42)']} cols={70} rows={20} max={0.36} reach={110} className="mb-14 block aspect-[70/20] w-full max-md:hidden" />
+      <DotField size={piece} colors={['--color-pencil', 'oklch(63% 0.2 42)']} cols={35} rows={40} max={0.36} className="mb-10 block aspect-[35/40] w-full md:hidden" />
       <div className="grid gap-10 md:grid-cols-12 md:gap-6">
         <p className="h text-[clamp(1.9rem,4vw,3.5rem)] md:col-span-10">{t({ en: 'A kiln this size holds 1,400 pieces. We lose about one in nine to the fire, and sell the rest.', ja: 'この窯には一度に千四百の器が入ります。九つにひとつは炎に取られ、残りをお届けしています。' })}</p>
         <p className="pencil md:col-span-3 md:col-start-1">{t({ en: 'Hinoma, founded 1987', ja: '火ノ間 一九八七年開窯' })}</p>

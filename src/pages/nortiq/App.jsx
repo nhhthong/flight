@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import { SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import PHOTOS from '../../shared/photos/nortiq.json'
+import { Stage } from '../../shared/stage.jsx'
+import DotField from '../../shared/dots.jsx'
+
+const BlockScene = lazy(() => import('./blocks.jsx'))
 
 const GAP = 'clamp(0.75rem, 1.6vw, 1.5rem)'
 // x position of column line 8 inside a 12-column box
@@ -80,7 +84,11 @@ function Hero() {
           className="absolute inset-y-0 hidden bg-field md:block"
           style={{ left: LINE8, right: 'calc((100% - 100vw) / 2)' }}
           aria-hidden="true"
-        />
+        >
+          <Stage className="absolute inset-0">{(live) => <BlockScene live={live} />}</Stage>
+          {/* keeps the figures below readable over the blocks */}
+          <div className="absolute inset-0 bg-gradient-to-t from-field via-field/60 via-35% to-transparent to-70%" />
+        </div>
         <div className="relative pt-[clamp(2.5rem,11vh,7rem)]">
           <HeroHead />
           {/* overprint: the same head in paper, shown only where it crosses the field */}
@@ -102,6 +110,7 @@ function Hero() {
             </div>
           </div>
           <div className="col-span-12 mt-10 bg-field p-6 text-paper md:col-span-5 md:col-start-8 md:mt-0 md:bg-transparent md:p-0 md:pl-8">
+            <Stage className="-mx-6 -mt-6 mb-5 h-[260px] md:hidden">{(live) => <BlockScene live={live} />}</Stage>
             <p className="d text-[clamp(4.5rem,9vw,8.5rem)] leading-[0.85] tracking-[-0.05em]">148</p>
             <p className="mt-3 max-w-[22ch] font-medium">engineers on payroll in Porto, none of them subcontracted</p>
           </div>
@@ -503,11 +512,15 @@ function Faq() {
 const input =
   'mt-1 w-full border-0 border-b border-paper/60 bg-transparent py-2 font-display text-[clamp(1.5rem,2.4vw,2.1rem)] tracking-[-0.02em] text-paper placeholder:text-paper/45 focus:border-paper focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper'
 
+// A printer's screen: dots swell from the top right corner to nothing at the lower left.
+const halftone = (u, v, t, near) => Math.max(0, (u - v * 0.75) * 0.85 + 0.12 + Math.sin(u * 5 + v * 4 - t * 0.7) * 0.13) + near * 0.55
+
 function Contact() {
   const f = useMockForm()
   return (
-    <section id="contact" className="on-field bg-field text-paper">
-      <div className="wrap py-24 md:py-36">
+    <section id="contact" className="on-field relative overflow-hidden bg-field text-paper">
+      <DotField size={halftone} colors={['oklch(38.5% 0.19 266)']} gap={26} max={0.62} reach={260} className="absolute inset-0 h-full w-full" />
+      <div className="wrap relative py-24 md:py-36">
         <h2 className="poster max-w-[9ch]">Tell us what you are building</h2>
         <div className="cols mt-16 md:mt-24">
           <div className="col-span-12 md:col-span-4">

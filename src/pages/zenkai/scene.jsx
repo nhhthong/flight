@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { slab, roundRect } from '../../shared/gl.jsx'
+import { Bar, Car, SHELLS, Shock } from './cars.jsx'
 
 /* The yard: 56 m by 36 m of tarmac with a painted oval, cones to hit and cells to collect. */
 const HALF_X = 28
@@ -69,146 +71,7 @@ const CONES = [
 
 const CELLS = [[19, -9], [-19, 9], [0, -14], [-22, -3], [22, 4], [6, 13], [-8, -12], [12, -2], [-12, 3], [0, 3]]
 
-/* Bodies are side profiles, [z, y] from nose to tail, swept across the width with rounded edges. */
-const SHELLS = {
-  // low touring coupe
-  kite: {
-    body: [[0.82, 0.16], [0.86, 0.24], [0.78, 0.31], [0.34, 0.37], [-0.5, 0.41], [-0.82, 0.41], [-0.86, 0.3], [-0.82, 0.16]],
-    glass: [[0.4, 0.34], [0.08, 0.56], [-0.28, 0.58], [-0.7, 0.4]],
-    w: 0.7, gw: 0.52, r: 0.17, track: 0.36, base: 0.52, tyre: 0.17, wing: [0.62, -0.78, 0.72, 0.2], arches: true,
-  },
-  // open-wheel buggy: a narrow tub, big tyres, a tall wing
-  burro: {
-    body: [[0.72, 0.24], [0.76, 0.32], [0.4, 0.44], [0.1, 0.47], [-0.66, 0.46], [-0.72, 0.28]],
-    glass: [[0.24, 0.44], [0.04, 0.63], [-0.26, 0.64], [-0.56, 0.45]],
-    w: 0.36, gw: 0.27, r: 0.245, track: 0.45, base: 0.6, tyre: 0.24, wing: [0.86, -0.82, 0.74, 0.3], arches: false,
-  },
-  // boxy drift saloon
-  yoko: {
-    body: [[0.86, 0.13], [0.88, 0.3], [0.8, 0.35], [0.32, 0.39], [-0.52, 0.41], [-0.84, 0.42], [-0.88, 0.28], [-0.84, 0.13]],
-    glass: [[0.36, 0.37], [0.14, 0.59], [-0.36, 0.6], [-0.58, 0.4]],
-    w: 0.76, gw: 0.56, r: 0.165, track: 0.39, base: 0.54, tyre: 0.19, wing: [0.68, -0.84, 0.8, 0.16], arches: true,
-  },
-}
 
-function sweep(profile, width, bevel) {
-  const shape = new THREE.Shape(profile.map(([z, y]) => new THREE.Vector2(z, y)))
-  const g = new THREE.ExtrudeGeometry(shape, { depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 5, steps: 1 })
-  g.translate(0, 0, -(width - bevel * 2) / 2)
-  g.rotateY(-Math.PI / 2) // profile z runs along the car, the sweep across it
-  g.computeVertexNormals()
-  return g
-}
-
-function Car({ carRef, bodyRef, wheels, model }) {
-  const m = SHELLS[model.id] ?? SHELLS.kite
-  const geo = useMemo(() => ({ body: sweep(m.body, m.w, 0.05), glass: sweep(m.glass, m.gw, 0.045) }), [m])
-  useEffect(() => () => Object.values(geo).forEach((g) => g.dispose()), [geo])
-  const paint = <meshPhysicalMaterial color={model.body} roughness={0.32} metalness={0.05} clearcoat={1} clearcoatRoughness={0.06} />
-  const carbon = <meshStandardMaterial color="#15171b" roughness={0.45} metalness={0.35} />
-  const nose = m.body[1]
-  const tail = m.body[m.body.length - 2]
-  const wheel = (x, z, i) => (
-    <group key={i} position={[x, m.r, z]} ref={(el) => (wheels.current[i] = el)}>
-      <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[m.r, m.r, m.tyre, 36]} />
-        <meshStandardMaterial color="#111215" roughness={0.92} />
-      </mesh>
-      <mesh rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[m.r * 0.66, m.r * 0.66, m.tyre + 0.008, 28]} />
-        <meshStandardMaterial color="#202329" roughness={0.6} />
-      </mesh>
-      {/* five spokes on the outer face */}
-      {[0, 1, 2, 3, 4].map((k) => (
-        <mesh key={k} rotation={[(k * Math.PI * 2) / 5, 0, 0]} position={[Math.sign(x) * (m.tyre / 2 + 0.004), 0, 0]}>
-          <boxGeometry args={[0.016, m.r * 1.24, 0.034]} />
-          <meshStandardMaterial color={model.id === 'kite' ? '#d8dce2' : model.trim} roughness={0.25} metalness={0.7} />
-        </mesh>
-      ))}
-    </group>
-  )
-  return (
-    <group ref={carRef}>
-      <mesh position={[0, m.r * 0.72, 0]} castShadow>
-        <boxGeometry args={[m.arches ? m.w * 0.86 : 0.34, 0.035, m.base * 2 + 0.5]} />
-        {carbon}
-      </mesh>
-      {/* axles and arms, seen on the buggy */}
-      {[m.base, -m.base].map((z) => (
-        <mesh key={z} position={[0, m.r, z]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.022, 0.022, m.track * 2, 8]} />
-          {carbon}
-        </mesh>
-      ))}
-      <group ref={bodyRef}>
-        <mesh geometry={geo.body} castShadow>{paint}</mesh>
-        <mesh geometry={geo.glass} castShadow>
-          <meshPhysicalMaterial color="#0b0f16" roughness={0.08} metalness={0.4} clearcoat={1} />
-        </mesh>
-        {/* roof panel over the glass, then two stripes */}
-        <mesh position={[0, m.glass[1][1] + 0.004, (m.glass[1][0] + m.glass[2][0]) / 2]}>
-          <boxGeometry args={[m.gw * 0.84, 0.014, m.glass[1][0] - m.glass[2][0]]} />
-          {paint}
-        </mesh>
-        {[-0.07, 0.07].map((x) => (
-          <mesh key={x} position={[x, m.glass[1][1] + 0.013, (m.glass[1][0] + m.glass[2][0]) / 2]}>
-            <boxGeometry args={[0.06, 0.004, m.glass[1][0] - m.glass[2][0]]} />
-            <meshStandardMaterial color="#f4f1ea" roughness={0.4} />
-          </mesh>
-        ))}
-        {/* arches stand proud of the wheels */}
-        {m.arches &&
-          [m.base, -m.base].map((z) => (
-            <mesh key={z} position={[0, m.r, z]} rotation={[0, 0, Math.PI / 2]} castShadow>
-              <cylinderGeometry args={[m.r + 0.05, m.r + 0.05, m.track * 2 + m.tyre * 0.55, 32, 1, false, 0, Math.PI]} />
-              {paint}
-            </mesh>
-          ))}
-        {/* splitter */}
-        <mesh position={[0, 0.115, nose[0] - 0.02]} castShadow>
-          <boxGeometry args={[m.w * 1.02, 0.02, 0.18]} />
-          {carbon}
-        </mesh>
-        {/* wing: height, z, width, chord */}
-        <mesh position={[0, m.wing[0], m.wing[1]]} rotation={[-0.12, 0, 0]} castShadow>
-          <boxGeometry args={[m.wing[2], 0.02, m.wing[3]]} />
-          {carbon}
-        </mesh>
-        {[-1, 1].map((k) => (
-          <group key={k}>
-            <mesh position={[(k * m.wing[2]) / 2, m.wing[0], m.wing[1]]} castShadow>
-              <boxGeometry args={[0.014, 0.11, m.wing[3] * 1.15]} />
-              {carbon}
-            </mesh>
-            <mesh position={[k * m.w * 0.24, (m.wing[0] + tail[1]) / 2, m.wing[1] + 0.03]}>
-              <boxGeometry args={[0.016, m.wing[0] - tail[1], 0.07]} />
-              {carbon}
-            </mesh>
-            {/* lamps */}
-            <mesh position={[k * m.w * 0.33, nose[1] - 0.005, nose[0] - 0.035]} rotation={[-0.35, k * 0.25, 0]}>
-              <boxGeometry args={[m.w * 0.2, 0.045, 0.05]} />
-              <meshStandardMaterial color="#fffaf0" emissive="#ffe9b8" emissiveIntensity={1.7} />
-            </mesh>
-            <mesh position={[k * m.w * 0.3, tail[1] + 0.05, -Math.abs(tail[0]) + 0.012]}>
-              <boxGeometry args={[m.w * 0.24, 0.035, 0.03]} />
-              <meshStandardMaterial color="#ff2a2a" emissive="#d00000" emissiveIntensity={0.9} />
-            </mesh>
-          </group>
-        ))}
-        <mesh position={[m.w * 0.3, 0.68, -0.5]}>
-          <cylinderGeometry args={[0.005, 0.007, 0.56, 6]} />
-          {carbon}
-        </mesh>
-      </group>
-      {wheel(-m.track, m.base, 0)}
-      {wheel(m.track, m.base, 1)}
-      {wheel(-m.track, -m.base, 2)}
-      {wheel(m.track, -m.base, 3)}
-    </group>
-  )
-}
-
-/** Reflections for the paint, from three's own room of soft lights. Nothing is downloaded. */
 function Reflections() {
   const { gl, scene } = useThree()
   useEffect(() => {
@@ -590,9 +453,187 @@ export default function Yard({ model, input, active, onTelemetry, onLap, resetKe
   }, [])
   return (
     <div ref={ref} className={className} role="img" aria-label={label}>
-      <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 46, near: 0.1, far: 200, position: [-9, 6, 10.5] }} frameloop={on ? 'always' : 'never'} gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.92 }}>
+      <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ fov: 46, near: 0.1, far: 200, position: [-9, 6, 10.5] }} frameloop={on ? 'always' : 'never'} gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.92 }}>
         <World model={model} input={input} active={active} onTelemetry={onTelemetry} onLap={onLap} resetKey={resetKey} />
       </Canvas>
     </div>
+  )
+}
+
+/* --------------------------------------------------------------- taken apart */
+
+/** A moulded case with rounded edges, lying flat. */
+const boxes = new Map()
+function Case({ size: [w, h, d], at, color, rough = 0.5, metal = 0.2, map }) {
+  const key = `${w},${h},${d}`
+  if (!boxes.has(key)) {
+    const g = slab(roundRect(w, d, Math.min(w, d) * 0.12), h, 0.006, 3)
+    g.rotateX(-Math.PI / 2)
+    boxes.set(key, g)
+  }
+  return (
+    <mesh geometry={boxes.get(key)} position={at} castShadow>
+      <meshStandardMaterial color={color} roughness={rough} metalness={metal} map={map} />
+    </mesh>
+  )
+}
+
+let packLabel
+function packTexture() {
+  if (packLabel) return packLabel
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 640
+  const x = c.getContext('2d')
+  const draw = () => {
+    x.fillStyle = '#c8f03c'
+    x.fillRect(0, 0, 256, 640)
+    x.fillStyle = '#14161a'
+    x.fillRect(0, 0, 256, 120)
+    x.save()
+    x.translate(128, 390)
+    x.rotate(-Math.PI / 2)
+    x.textAlign = 'center'
+    x.font = "900 104px 'Red Hat Display Variable', sans-serif"
+    x.fillText('5200', 0, 10)
+    x.font = "700 34px 'Red Hat Display Variable', sans-serif"
+    x.fillText('mAh  2S  7.4 V  60C', 0, 66)
+    x.restore()
+  }
+  draw()
+  packLabel = new THREE.CanvasTexture(c)
+  packLabel.colorSpace = THREE.SRGBColorSpace
+  packLabel.anisotropy = 8
+  document.fonts.ready.then(() => {
+    draw()
+    packLabel.needsUpdate = true
+  })
+  return packLabel
+}
+
+const metal = (color = '#c9ced6', rough = 0.24) => <meshStandardMaterial color={color} roughness={rough} metalness={1} />
+
+/** What the shell hides: battery, speed control, steering servo, motor, shaft and four shocks. */
+function Works({ m, refs }) {
+  const y = m.r * 0.72
+  const x = m.slim ? 0.6 : 1 // the buggy's plate is narrower
+  return (
+    <>
+      <group ref={(e) => (refs.current.tray = e)}>
+        <Case size={[0.17 * x, 0.09, 0.5]} at={[-0.095 * x, y + 0.03, 0.03]} color="#1b1d21" />
+        <mesh position={[-0.095 * x, y + 0.0762, 0.03]} rotation-x={-Math.PI / 2}>
+          <planeGeometry args={[0.15 * x, 0.46]} />
+          <meshStandardMaterial map={packTexture()} roughness={0.5} />
+        </mesh>
+        {/* speed control with a finned cooler and its fan */}
+        <Case size={[0.13 * x, 0.05, 0.16]} at={[0.1 * x, y + 0.01, 0.05]} color="#17191d" />
+        {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
+          <mesh key={i} position={[0.1 * x + i * 0.015 * x, y + 0.05, 0.05]}>
+            <boxGeometry args={[0.004, 0.03, 0.13]} />
+            {metal('#2c6bff', 0.35)}
+          </mesh>
+        ))}
+        <mesh position={[0.1 * x, y + 0.072, 0.05]}>
+          <cylinderGeometry args={[0.036, 0.036, 0.012, 32, 1, true]} />
+          <meshStandardMaterial color="#17191d" side={THREE.DoubleSide} />
+        </mesh>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <mesh key={i} position={[0.1 * x, y + 0.072, 0.05]} rotation={[0.35, (i / 5) * Math.PI * 2, 0, 'YXZ']}>
+            <boxGeometry args={[0.064, 0.002, 0.014]} />
+            <meshStandardMaterial color="#e8eaee" />
+          </mesh>
+        ))}
+        {/* servo and its arm */}
+        <Case size={[0.075, 0.07, 0.11]} at={[0.09 * x, y + 0.02, 0.28]} color="#16181c" />
+        <mesh position={[0.09 * x, y + 0.063, 0.3]}>
+          <cylinderGeometry args={[0.016, 0.016, 0.014, 20]} />
+          {metal('#ff5a1f', 0.35)}
+        </mesh>
+        <Bar a={[0.09 * x, y + 0.07, 0.3]} b={[0.01, y + 0.07, 0.36]} r={0.007} color="#c9ced6" metal={1} />
+        {/* brushless motor: ribbed can, end bell, three heavy wires */}
+        <group position={[0.1 * x, y + 0.05, -0.24]} rotation-x={Math.PI / 2}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.062, 0.062, 0.17, 40]} />
+            {metal('#1d2025', 0.35)}
+          </mesh>
+          {Array.from({ length: 11 }, (_, i) => (
+            <mesh key={i} position-y={-0.06 + i * 0.012} rotation-x={Math.PI / 2}>
+              <torusGeometry args={[0.063, 0.003, 8, 44]} />
+              {metal('#ff5a1f', 0.3)}
+            </mesh>
+          ))}
+          {[-0.09, 0.09].map((e) => (
+            <mesh key={e} position-y={e}>
+              <cylinderGeometry args={[0.058, 0.058, 0.014, 40]} />
+              {metal()}
+            </mesh>
+          ))}
+          <mesh position-y={-0.12}>
+            <cylinderGeometry args={[0.007, 0.007, 0.06, 14]} />
+            {metal('#eceff2', 0.12)}
+          </mesh>
+        </group>
+        {['#2c6bff', '#f2c200', '#e2e5e9'].map((c, i) => (
+          <Bar key={c} a={[(0.07 + i * 0.03) * x, y + 0.05, -0.15]} b={[(0.07 + i * 0.03) * x, y + 0.03, -0.03]} r={0.007} color={c} metal={0} />
+        ))}
+      </group>
+      <Bar a={[0, m.r + 0.005, -m.base]} b={[0, m.r + 0.005, m.base]} r={0.011} color="#d6dae0" metal={1} />
+      {!m.slim &&
+        [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, z], i) => (
+          <group key={i} ref={(e) => (refs.current[`s${i}`] = e)} position={[sx * 0.19, m.r + 0.08, z * m.base]} rotation-z={sx * 0.5}>
+            <Shock h={0.2} />
+          </group>
+        ))}
+    </>
+  )
+}
+
+function Bench({ model, progress }) {
+  const m = SHELLS[model.id]
+  const [root, car, body, wheels, refs] = [useRef(), useRef(), useRef(), useRef([]), useRef({})]
+  const eased = useRef(0)
+  const { size } = useThree()
+  useFrame((s, dt) => {
+    const p = progress.get()
+    eased.current += (p - eased.current) * Math.min(1, dt * 6)
+    const e = eased.current
+    const k = THREE.MathUtils.smoothstep(e, 0.12, 0.62)
+    body.current.position.y = k * 0.95
+    body.current.rotation.x = -k * 0.12
+    wheels.current.forEach((w, i) => {
+      if (!w) return
+      w.position.x = (i % 2 ? 1 : -1) * (m.track + k * 0.5)
+      w.rotation.x = e * 5
+    })
+    refs.current.tray.position.y = THREE.MathUtils.smoothstep(e, 0.3, 0.8) * 0.3
+    for (let i = 0; i < 4; i++) if (refs.current[`s${i}`]) refs.current[`s${i}`].position.y = m.r + 0.08 + THREE.MathUtils.smoothstep(e, 0.35, 0.85) * 0.14
+    root.current.rotation.y = 0.75 + e * 1.9
+    root.current.position.y = -0.62 - k * 0.12
+    const wide = size.width / size.height > 1
+    s.camera.position.set(0, 1.15, wide ? 4.3 : 6.4)
+    s.camera.lookAt(0, 0.12, 0)
+  })
+  return (
+    <group ref={root}>
+      <Car carRef={car} bodyRef={body} wheels={wheels} model={model} />
+      <Works m={m} refs={refs} />
+      <mesh rotation-x={-Math.PI / 2} position-y={-0.002} receiveShadow>
+        <circleGeometry args={[2.6, 64]} />
+        <shadowMaterial opacity={0.5} />
+      </mesh>
+    </group>
+  )
+}
+
+/** The chosen car on a turntable; `progress` runs from whole (0) to in pieces (1). */
+export function Teardown({ model, progress, live }) {
+  return (
+    <Canvas shadows="percentage" dpr={[1, 1.75]} frameloop={live ? 'always' : 'never'} camera={{ fov: 34, position: [0, 1.15, 4.3] }} gl={{ antialias: true, alpha: true, toneMapping: THREE.NeutralToneMapping }}>
+      <Reflections />
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[-3, 5, 4]} intensity={2.6} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-2} shadow-camera-right={2} shadow-camera-top={2.4} shadow-camera-bottom={-2} />
+      <directionalLight position={[4, 2, -4]} intensity={1.6} color="#ff8a4d" />
+      <Bench key={model.id} model={model} progress={progress} />
+    </Canvas>
   )
 }

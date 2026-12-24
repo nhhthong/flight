@@ -181,7 +181,7 @@ function Stage({ children, camera, className = '', label }) {
   }, [])
   return (
     <div ref={ref} className={className} role="img" aria-label={label}>
-      <Canvas shadows dpr={[1, 1.75]} camera={camera} frameloop={on ? 'always' : 'never'} gl={{ antialias: true, alpha: true }}>
+      <Canvas shadows="percentage" dpr={[1, 1.75]} camera={camera} frameloop={on ? 'always' : 'never'} gl={{ antialias: true, alpha: true }}>
         {children}
       </Canvas>
     </div>
