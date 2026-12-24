@@ -139,11 +139,17 @@ index.html              Home page
 <company>/index.html    One HTML entry per company
 src/pages/<company>/    App.jsx, theme.css, main.jsx
 src/pages/hinoma/       Also scene.jsx, the three.js scenes
+src/pages/shiosai/      Also drift.jsx, the falling petals, leaves and snow
+src/pages/sekitei/      Also sand.js, the gravel bed and its shader
 src/pages/zenkai/       Also scene.jsx, the drivable yard
 src/shared/             Shared hooks, site switcher, Photo component and base styles
 src/shared/photos/      One manifest per site: sizes, placeholder colour, credits
-public/photos/          The photographs, as AVIF and WebP in three widths
+public/photos/          The photographs, as AVIF and WebP
+public/previews/        Home page previews, cut from the screenshots
+public/og/              Social cards, one per page
 scripts/photos.py       Fetches and resizes the photographs
+scripts/previews.py     Rebuilds public/previews and public/og
+scripts/wordmarks.py    Cuts each company's typeface down to its name, for the home page
 docs/screenshots/       Images used in this README
 ```
 
@@ -165,7 +171,9 @@ The photographs come from [Wikimedia Commons](https://commons.wikimedia.org) in 
 python3 scripts/photos.py
 ```
 
-It needs Python 3 with Pillow 11 or newer.
+It needs Python 3 with a Pillow build that can write AVIF (the wheels from PyPI can, from 11.3). Downloads are spaced 20 seconds apart, because Commons refuses faster scripts. Originals are cached in `.cache/photos`.
+
+After replacing a `docs/screenshots/<site>-hero.jpg`, run `python3 scripts/previews.py` to refresh the home page previews and social cards.
 
 ## Deployment
 
