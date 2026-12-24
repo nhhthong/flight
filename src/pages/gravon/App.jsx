@@ -1,6 +1,9 @@
-import { useRef, useState } from 'react'
+import { lazy, useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useSpring, useMotionValueEvent } from 'motion/react'
 import { MobileMenu, SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
+import { Stage } from '../../shared/stage.jsx'
+
+const ArmScene = lazy(() => import('./arm.jsx'))
 
 /* ------------------------------------------------- the arm, as a drawing */
 
@@ -150,6 +153,12 @@ function Nav() {
 /* ------------------------------------------------------------------ hero */
 
 function Hero() {
+  const [solid, setSolid] = useState(false)
+  // it starts as a drawing and is built a moment later
+  useEffect(() => {
+    const t = setTimeout(() => setSolid(true), 2600)
+    return () => clearTimeout(t)
+  }, [])
   return (
     <section id="top" className="wrap grid items-center gap-10 py-12 md:min-h-[calc(100svh-64px)] md:grid-cols-12 md:gap-6 md:py-10">
       <div className="md:col-span-5">
@@ -164,8 +173,30 @@ function Hero() {
           </a>
         </div>
       </div>
-      <figure className="fig sheet-grid md:col-span-7">
-        <svg viewBox="-170 -350 480 400" className="draw block h-auto w-full" role="img" aria-label="Side elevation of the Gravon G12 arm with its reach and height dimensioned">
+      <figure className="fig overflow-hidden md:col-span-7">
+        <figcaption className="num pointer-events-none absolute inset-x-5 top-4 z-10 flex justify-between text-[0.75rem] text-muted">
+          <span>G12, scale 1:5</span>
+          <span className="max-sm:hidden">move the pointer to jog the arm</span>
+        </figcaption>
+        <Stage className="aspect-square w-full md:aspect-auto md:h-[min(74svh,700px)]" label="The Gravon G12 arm on a grid floor, following a path with its gripper, first as a line drawing and then as the finished machine" fallback={<HeroDrawing />}>
+          {(live) => <ArmScene live={live} solid={solid} />}
+        </Stage>
+        <div className="absolute bottom-5 left-5 z-10 flex border border-rule bg-paper" role="group" aria-label="Show the arm as">
+          {[['Drawing', false], ['Machine', true]].map(([l, v]) => (
+            <button key={l} type="button" aria-pressed={solid === v} onClick={() => setSolid(v)} className={`min-h-[44px] px-4 text-[0.9rem] font-medium transition-colors ${solid === v ? 'bg-ink text-paper' : 'hover:bg-paper-3'}`}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </figure>
+    </section>
+  )
+}
+
+/** The same arm as a flat elevation, for browsers without WebGL and while the scene loads. */
+function HeroDrawing() {
+  return (
+        <svg viewBox="-170 -350 480 400" className="draw sheet-grid block h-full w-full">
           {/* working envelope */}
           <path d="M-150 -90A280 280 0 0 1 280 -90" fill="none" stroke="var(--color-rule-2)" strokeWidth="0.8" strokeDasharray="5 4" />
           <Arm pose={POSES.home} />
@@ -180,8 +211,6 @@ function Hero() {
             sheet 01 of 07
           </text>
         </svg>
-      </figure>
-    </section>
   )
 }
 
@@ -591,6 +620,13 @@ function Footer() {
           </li>
         ))}
       </ul>
+      <p className="mt-6 text-[0.9rem] text-muted">
+        The arm in the first drawing is the{' '}
+        <a href="https://github.com/ros-industrial/abb" rel="noreferrer" className="lnk">
+          ABB IRB 120 model
+        </a>{' '}
+        by ROS-Industrial, Apache-2.0, repainted and with another gripper. ABB has no connection with this page.
+      </p>
       <p className="label mt-8 max-w-[70ch]">© 2026 Gravon Robotics. Gravon, its arms, its people and every figure on this page are fictional and exist to demonstrate a design.</p>
     </footer>
   )
