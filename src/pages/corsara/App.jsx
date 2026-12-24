@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { Reveal, RiseText, Counter, SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import PHOTOS from '../../shared/photos/corsara.json'
+import { Stage } from '../../shared/stage.jsx'
+
+const ScanScene = lazy(() => import('./scan.jsx'))
 
 const eur = (n) => '€' + Math.round(n).toLocaleString('en-US')
 
@@ -327,9 +330,35 @@ const CHECKS = [
   ['Road', 'A week and at least 400 km with one of us, on the Col de Turini and in town.'],
 ]
 
+const STEPS = [
+  ['1 to 40', 'The body, scanned', 'Sixty thousand points, compared with the maker\'s drawing to 0.2 mm. Filler and a bent frame show up here.'],
+  ['41 to 118', 'Paint and glass', 'Depth of paint on every panel, date codes on every window.'],
+  ['119 to 212', 'Everything that opens', 'Hinges, seals, wiring and what sits under them. Then a week on the road.'],
+]
+
 function Inspection() {
+  const ref = useRef(null)
+  const [i, setI] = useState(0)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  useMotionValueEvent(scrollYProgress, 'change', (p) => setI(p < 0.36 ? 0 : p < 0.55 ? 1 : 2))
   return (
     <section id="inspection" className="bg-night-2">
+      <div ref={ref} className="relative h-[340vh]">
+        <div className="sticky top-0 h-[100svh] overflow-hidden">
+          <Stage className="absolute inset-0" label="A sports car appearing out of its own laser scan, then opening its doors, bonnet and engine cover">
+            {(live) => <ScanScene live={live} progress={scrollYProgress} />}
+          </Stage>
+          <div className="wrap pointer-events-none relative flex h-full items-end pb-[max(5.5rem,9svh)] md:pb-[8svh]" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={i} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }} className="max-w-[30rem]">
+                <p className="label">Checks {STEPS[i][0]}</p>
+                <h3 className="h mt-2 text-[clamp(1.6rem,3vw,2.6rem)]">{STEPS[i][1]}</h3>
+                <p className="mt-3 text-bone-2">{STEPS[i][2]}</p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
       <div className="wrap grid gap-12 py-[clamp(4.5rem,10vw,9rem)] md:grid-cols-12">
         <div className="md:col-span-6">
           <Reveal>
@@ -505,6 +534,12 @@ function Footer() {
       <p className="h text-[1.4rem] text-bone md:col-span-4">Corsara</p>
       <div className="md:col-span-7 md:col-start-6">
         <p>Corsara is an invented dealer. Its address, phone number, stock, mileages and prices are fictional and the form sends nothing. The makers and model names belong to their owners, who have no connection with this page. Each photograph shows a car of that model, not a car for sale.</p>
+        <p className="mt-4">
+          3D model: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" rel="noreferrer" className="underline underline-offset-2">
+            Car Concept
+          </a>{' '}
+          by Khronos Group and Unity Fan, CC BY 4.0, recoloured and with its logos removed.
+        </p>
         <PhotoCredits manifest={PHOTOS} className="mt-4" />
       </div>
     </footer>
