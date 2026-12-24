@@ -249,12 +249,12 @@ export function useActiveSection(ids) {
 export function Photo({ manifest, name, alt, sizes = '100vw', priority = false, className = '', imgClassName = '', style, base = '../photos/' }) {
   const p = manifest[name]
   if (!p) return null
-  const set = (ext) => p.widths.map((w) => `${base}${p.dir}/${name}-${w}.${ext} ${w}w`).join(', ')
+  const set = (ext, widths) => widths.map((w) => `${base}${p.dir}/${name}-${w}.${ext} ${w}w`).join(', ')
   const last = p.widths[p.widths.length - 1]
   return (
     <picture className={`block overflow-hidden ${className}`} style={{ backgroundColor: p.color, ...style }}>
-      <source type="image/avif" srcSet={set('avif')} sizes={sizes} />
-      <source type="image/webp" srcSet={set('webp')} sizes={sizes} />
+      <source type="image/avif" srcSet={set('avif', p.widths)} sizes={sizes} />
+      <source type="image/webp" srcSet={set('webp', p.webp)} sizes={sizes} />
       <img
         src={`${base}${p.dir}/${name}-${last}.webp`}
         alt={alt}

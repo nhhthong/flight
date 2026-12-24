@@ -444,7 +444,7 @@ function Statement() {
   return (
     <section className="wrap pb-28 md:pb-40">
       <figure className="mb-16 md:mb-24">
-        <Photo manifest={PHOTOS} name="porto" alt="Rabelo boats on the Douro with the Ribeira quarter of Porto behind" sizes="(min-width: 1320px) 1320px, 94vw" className="aspect-[2/1]" />
+        <Photo manifest={PHOTOS} name="porto" alt="Rabelo boats on the Douro at night, with the lit arch of the Dom Luís I bridge behind" sizes="(min-width: 1320px) 1320px, 94vw" className="aspect-[2/1]" />
         <figcaption className="label mt-3">Porto, seen from the Gaia side. The office is ten minutes up the hill.</figcaption>
       </figure>
       <div className="cols">

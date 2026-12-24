@@ -154,7 +154,7 @@ function Work() {
           </div>
         </div>
         <div role="tabpanel" className="md:col-span-6 md:col-start-7">
-          <Photo manifest={PHOTOS} name={['build', 'restore', 'keep'][i]} alt={['A newly laid dry garden with stones and raked gravel', 'A temple garden of gravel, stones and clipped pines', 'A raked gravel garden kept in clean lines'][i]} sizes="(min-width: 768px) 46vw, 92vw" className="aspect-[3/2]" />
+          <Photo manifest={PHOTOS} name={['build', 'restore', 'keep'][i]} alt={['A modern dry garden of upright stones in raked gravel, a white wall behind', 'Rings raked round a flat stone between two pines, by an old earthen wall', 'A raked gravel garden kept in clean lines'][i]} sizes="(min-width: 768px) 46vw, 92vw" className="aspect-[3/2]" />
           <p className="mt-7 max-w-[50ch] text-[1.1rem] text-sand/85">{w.d}</p>
           <ol className="mt-7 flex flex-wrap gap-x-2 gap-y-2">
             {w.steps.map((s, k) => (
@@ -350,7 +350,7 @@ function Estimate({ setBrief }) {
             <p className="mt-5 max-w-[40ch] text-stone-2">Most of the cost is stone and the days it takes to set it. Size the garden here for a first figure; a visit turns it into a fixed quote.</p>
           </Reveal>
           <Reveal delay={0.1}>
-            <Photo manifest={PHOTOS} name="basin" alt="A stone water basin with bamboo ladles laid across it" sizes="(min-width: 768px) 38vw, 92vw" className="mt-9 aspect-[4/3]" />
+            <Photo manifest={PHOTOS} name="basin" alt="A round stone water basin under a bamboo spout, among wet pebbles" sizes="(min-width: 768px) 38vw, 92vw" className="mt-9 aspect-[4/3]" />
           </Reveal>
         </div>
         <div className="md:col-span-6 md:col-start-7">

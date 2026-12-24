@@ -153,11 +153,11 @@ Each company is its own Vite entry with its own stylesheet and fonts, so no page
 
 - three.js is never in a page's first bundle. Hinoma and Zenkai load their scenes as a separate chunk after the text has painted, and a canvas only renders while it is on screen.
 - The Japanese typefaces are loaded after first paint, so their `@font-face` rules do not block rendering.
-- Photographs are AVIF with a WebP fallback at 480, 960 and 1600 px. A typical 1600 px AVIF is about 100 kB; the gravel gardens compress worst and reach 400 kB. Every photo reserves its box and shows its average colour until it arrives, and all but the first screen load lazily.
+- Photographs are AVIF at up to four widths (480, 800, 1200 and 1600 px), with a WebP fallback at two. Each file has a byte budget: detailed pictures step down in quality until they fit or reach a floor. A typical 1600 px AVIF is about 90 kB; the gravel gardens compress worst and reach 260 kB. Every photo reserves its box and shows its average colour until it arrives, and all but the first screen load lazily.
 
 ## Photographs
 
-The photographs come from [Wikimedia Commons](https://commons.wikimedia.org) under CC0, CC BY and CC BY-SA licences. Each page lists its photographers in the footer under Photo credits. They show real cars, food and gardens, not the invented companies. Orvo, Gravon and Sootfox are drawn in code on purpose and use no photographs.
+The photographs come from [Wikimedia Commons](https://commons.wikimedia.org) in the public domain or under CC0, CC BY and CC BY-SA licences. Each page lists its photographers in the footer under Photo credits. They show real cars, food and gardens, not the invented companies. Orvo, Gravon and Sootfox are drawn in code on purpose and use no photographs.
 
 `scripts/photos.src.json` lists every file with its author and licence. To add or change one, edit that list and run:
 

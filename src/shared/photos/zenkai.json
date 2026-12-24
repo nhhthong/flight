@@ -5,22 +5,33 @@
   "h": 1200,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#8c8584",
-  "title": "Flickr - wbaiv - Tamiya 1-12 Porsche 935 Martini ^ Rossi",
-  "author": "Bill Abbott",
-  "license": "CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_wbaiv_-_Tamiya_1-12_Porsche_935_Martini_%5E_Rossi.jpg"
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#38352f",
+  "title": "1969 Ford Mustang radio controlled car 1",
+  "author": "Sherwin",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:1969_Ford_Mustang_radio_controlled_car_1.jpg"
  },
  "buggy": {
   "dir": "zenkai",
-  "w": 960,
-  "h": 720,
+  "w": 1533,
+  "h": 1150,
   "widths": [
    480,
-   960
+   800,
+   1200,
+   1533
+  ],
+  "webp": [
+   800,
+   1533
   ],
   "color": "#967957",
   "title": "Nitro Buggy RC Car",
@@ -30,32 +41,39 @@
  },
  "drift": {
   "dir": "zenkai",
-  "w": 1600,
-  "h": 1200,
+  "w": 800,
+  "h": 600,
   "widths": [
    480,
-   960,
-   1600
+   800
   ],
-  "color": "#71563d",
-  "title": "RC Drift body Toyota Chaser JZX100 by Yakuzzza",
-  "author": "Shark21",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:RC_Drift_body_Toyota_Chaser_JZX100_by_Yakuzzza.JPG"
+  "webp": [
+   800
+  ],
+  "color": "#615e63",
+  "title": "RC Subaru Impreza",
+  "author": "Kallemax at English Wikipedia",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:RC_Subaru_Impreza.jpg"
  },
  "bench": {
   "dir": "zenkai",
-  "w": 960,
-  "h": 720,
+  "w": 1133,
+  "h": 850,
   "widths": [
    480,
-   960
+   800,
+   1133
   ],
-  "color": "#877a63",
-  "title": "LRP-Offroad-Challenge Buggy 4WD",
-  "author": "Karsten Hartinger",
+  "webp": [
+   800,
+   1133
+  ],
+  "color": "#95724c",
+  "title": "Carro off-road a combustao modelo buggy",
+  "author": "Nicolasnv",
   "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:LRP-Offroad-Challenge_Buggy_4WD.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Carro_off-road_a_combustao_modelo_buggy.jpg"
  },
  "track": {
   "dir": "zenkai",
@@ -63,7 +81,12 @@
   "h": 1067,
   "widths": [
    480,
-   960,
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
    1600
   ],
   "color": "#76807a",

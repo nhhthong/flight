@@ -199,7 +199,7 @@ function Cars({ model, setModel }) {
       <ul className="mt-12 grid gap-5 lg:grid-cols-3">
         {MODELS.map((m, i) => (
           <Reveal as="li" key={m.id} delay={i * 0.07} className={`flex flex-col overflow-hidden rounded-[28px] border-[1.5px] bg-white transition-colors ${m.id === model ? 'border-ink' : 'border-rule'}`}>
-            <Photo manifest={PHOTOS} name={m.photo} alt={`A ${m.cls} radio-controlled car of the kind the ${m.name} is`} sizes="(min-width: 1024px) 31vw, 92vw" className="aspect-[4/3]" />
+            <Photo manifest={PHOTOS} name={m.photo} alt={m.alt} sizes="(min-width: 1024px) 31vw, 92vw" className="aspect-[4/3]" />
             <div className="flex flex-1 flex-col p-6">
               <p className="mono text-muted">{m.cls}</p>
               <div className="mt-1 flex items-baseline justify-between gap-4">
@@ -239,7 +239,7 @@ function Inside() {
     <section id="inside" className="bg-ink text-paper">
       <div className="wrap grid gap-10 py-[clamp(4.5rem,10vw,9rem)] md:grid-cols-12 md:items-center">
         <Reveal className="md:col-span-6">
-          <Photo manifest={PHOTOS} name="bench" alt="A 1/10 buggy on paving, its shocks and suspension arms showing, with a clear body shell behind it" sizes="(min-width: 768px) 46vw, 92vw" className="aspect-[4/3] rounded-[28px]" />
+          <Photo manifest={PHOTOS} name="bench" alt="An off-road buggy at speed on dirt, its long shocks and suspension arms showing" sizes="(min-width: 768px) 46vw, 92vw" className="aspect-[4/3] rounded-[28px]" />
         </Reveal>
         <div className="md:col-span-5 md:col-start-8">
           <Reveal>
@@ -376,7 +376,7 @@ function Footer() {
           <p className="mt-2 max-w-[40ch] text-paper/70">Zenkai RC, 4-18 Nakaku Workshop Row, Hamamatsu. Yard open Saturdays and Sundays, 10 to 18.</p>
         </div>
         <div className="text-[0.9rem] text-paper/70 md:col-span-6 md:col-start-7">
-          <p>Zenkai is an invented company. The cars, prices, dates and address are fictional, and the order form sends nothing. The photographs show real radio-controlled cars of the same classes, not Zenkai products.</p>
+          <p>Zenkai is an invented company. The cars, prices, dates and address are fictional, and the order form sends nothing. The photographs show real radio-controlled cars, not Zenkai products.</p>
           <PhotoCredits manifest={PHOTOS} className="mt-4" />
         </div>
       </div>

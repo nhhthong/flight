@@ -5,7 +5,12 @@
   "h": 2400,
   "widths": [
    480,
-   960,
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
    1600
   ],
   "color": "#15110d",
@@ -15,28 +20,102 @@
   "page": "https://commons.wikimedia.org/wiki/File:Omakase_sushi_%E2%80%94_where_chef_brings_you_the_best_in_season%2C_piece_by_piece.jpg",
   "pos": "50% 64%"
  },
- "nigiri": {
+ "spring": {
   "dir": "shiosai",
   "w": 1600,
-  "h": 2000,
+  "h": 1288,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#87574b",
-  "title": "Sushi - BarMasa",
-  "author": "Studio Sarah Lou",
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#965a60",
+  "title": "Seasonal Kaiseki (28404890552)",
+  "author": "Nishimuraya Kinosaki Onsen",
   "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Sushi_-_BarMasa.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Seasonal_Kaiseki_%2828404890552%29.jpg",
+  "pos": "50% 78%"
+ },
+ "summer": {
+  "dir": "shiosai",
+  "w": 1600,
+  "h": 1288,
+  "widths": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#62644c",
+  "title": "Seasonal Kaiseki (22310214134)",
+  "author": "Nishimuraya Kinosaki Onsen",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Seasonal_Kaiseki_%2822310214134%29.jpg",
+  "pos": "60% 78%"
+ },
+ "autumn": {
+  "dir": "shiosai",
+  "w": 1600,
+  "h": 1306,
+  "widths": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#5d5a58",
+  "title": "Seasonal Kaiseki (28478173756)",
+  "author": "Nishimuraya Kinosaki Onsen",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Seasonal_Kaiseki_%2828478173756%29.jpg",
+  "pos": "70% 50%"
+ },
+ "yellowtail": {
+  "dir": "shiosai",
+  "w": 1600,
+  "h": 1071,
+  "widths": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#6a4920",
+  "title": "Hamachi Zuke - close-up - Shira Nui AUD4.50 each (4760494280)",
+  "author": "Alpha from Melbourne, Australia",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamachi_Zuke_-_close-up_-_Shira_Nui_AUD4.50_each_%284760494280%29.jpg",
+  "pos": "35% 50%"
  },
  "sashimi": {
   "dir": "shiosai",
-  "w": 960,
-  "h": 1200,
+  "w": 1080,
+  "h": 1350,
   "widths": [
    480,
-   960
+   800,
+   1080
+  ],
+  "webp": [
+   800,
+   1080
   ],
   "color": "#9b7567",
   "title": "Jisaku Kaiseki Ryori 03",
@@ -44,55 +123,56 @@
   "license": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Jisaku_Kaiseki_Ryori_03.jpg"
  },
- "kaiseki": {
+ "yakimono": {
   "dir": "shiosai",
-  "w": 480,
-  "h": 600,
-  "widths": [
-   480
-  ],
-  "color": "#92371d",
-  "title": "Jisaku Kaiseki Ryori 06",
-  "author": "Chris 73",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Jisaku_Kaiseki_Ryori_06.jpg"
- },
- "tempura": {
-  "dir": "shiosai",
-  "w": 1600,
-  "h": 2000,
+  "w": 1080,
+  "h": 1350,
   "widths": [
    480,
-   960,
-   1600
+   800,
+   1080
   ],
-  "color": "#937552",
-  "title": "Tempura 003",
+  "webp": [
+   800,
+   1080
+  ],
+  "color": "#796e65",
+  "title": "Seasonal Kaiseki (28478174256)",
+  "author": "Nishimuraya Kinosaki Onsen",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Seasonal_Kaiseki_%2828478174256%29.jpg"
+ },
+ "tekkadon": {
+  "dir": "shiosai",
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   480,
+   800,
+   1080
+  ],
+  "webp": [
+   800,
+   1080
+  ],
+  "color": "#8a6358",
+  "title": "Tekkadon 001",
   "author": "Ocdp",
   "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Tempura_003.jpg"
- },
- "chirashi": {
-  "dir": "shiosai",
-  "w": 960,
-  "h": 1200,
-  "widths": [
-   480,
-   960
-  ],
-  "color": "#9a6a3b",
-  "title": "Chirashi-zushi",
-  "author": "Arashiyama",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Chirashi-zushi.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Tekkadon_001.jpg"
  },
  "wagashi": {
   "dir": "shiosai",
-  "w": 960,
-  "h": 1200,
+  "w": 966,
+  "h": 1208,
   "widths": [
    480,
-   960
+   800,
+   966
+  ],
+  "webp": [
+   800,
+   966
   ],
   "color": "#41312e",
   "title": "Matcha chawan and wagashi at teahouse in Japanese garden",
@@ -102,11 +182,17 @@
  },
  "counter": {
   "dir": "shiosai",
-  "w": 960,
-  "h": 640,
+  "w": 1600,
+  "h": 1067,
   "widths": [
    480,
-   960
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
+   1600
   ],
   "color": "#432f1a",
   "title": "Dinner at the Counter (12008197506)",

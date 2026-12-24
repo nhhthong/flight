@@ -9,10 +9,10 @@ const eur = (n) => '€' + Math.round(n).toLocaleString('en-US')
 const CARS = [
   { id: 'sf90', make: 'Ferrari', model: 'SF90 Stradale', year: 2022, km: 4200, price: 489000, ps: 1000, sprint: 2.5, top: 340, engine: '4.0 V8 twin-turbo, three e-motors', note: 'Assetto Fiorano pack, one owner, full Ferrari history.' },
   { id: 'svj', make: 'Lamborghini', model: 'Aventador SVJ', year: 2020, km: 7900, price: 545000, ps: 770, sprint: 2.8, top: 350, engine: '6.5 V12, naturally aspirated', note: 'One of 900 coupés. Front lift, telemetry, new Pirellis.' },
-  { id: 'p720s', make: 'McLaren', model: '720S', year: 2019, km: 11800, price: 228000, ps: 720, sprint: 2.9, top: 341, engine: '4.0 V8 twin-turbo', note: 'Performance trim, sports exhaust, extended warranty to 2027.' },
+  { id: 'p720s', make: 'McLaren', model: '720S Spider', year: 2019, km: 11800, price: 228000, ps: 720, sprint: 2.9, top: 341, engine: '4.0 V8 twin-turbo', note: 'Performance trim, sports exhaust, extended warranty to 2027.' },
   { id: 'gt3rs', make: 'Porsche', model: '911 GT3 RS', year: 2023, km: 2600, price: 312000, ps: 525, sprint: 3.2, top: 296, engine: '4.0 flat-six, naturally aspirated', note: 'Weissach package, ceramic brakes, never on a circuit.' },
   { id: 'huracan', make: 'Lamborghini', model: 'Huracán Tecnica', year: 2023, km: 5100, price: 259000, ps: 640, sprint: 3.2, top: 325, engine: '5.2 V10, naturally aspirated', note: 'Rear-wheel drive, rear-wheel steer, sport seats.' },
-  { id: 'pista', make: 'Ferrari', model: '488 Pista', year: 2019, km: 9300, price: 398000, ps: 720, sprint: 2.85, top: 340, engine: '3.9 V8 twin-turbo', note: 'Carbon wheels, racing seats, stripe delete.' },
+  { id: 'pista', make: 'Ferrari', model: '488 Pista', year: 2019, km: 9300, price: 398000, ps: 720, sprint: 2.85, top: 340, engine: '3.9 V8 twin-turbo', note: 'Racing stripe, racing seats, forged wheels.' },
 ]
 
 function Mark() {
@@ -70,9 +70,9 @@ function Hero() {
   return (
     <section ref={ref} className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
       <motion.div className="absolute inset-0" style={reduce ? undefined : { scale, y }}>
-        <Photo manifest={PHOTOS} name="hero" alt="A grey Lamborghini Aventador SVJ seen from behind, parked on a city street" priority sizes="100vw" className="h-full" />
+        <Photo manifest={PHOTOS} name="hero" alt="A green Lamborghini Aventador SVJ on a black show floor" priority sizes="100vw" className="h-full" />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-t from-night via-night/45 to-night/30" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-t from-night via-night/60 to-night/20" aria-hidden="true" />
       <div className="wrap relative pb-[clamp(2.5rem,6vw,5rem)] pt-32">
         <h1 className="h max-w-[13ch] text-[clamp(2.7rem,8.6vw,8.4rem)]">
           <RiseText text="Six cars. All of them driven first." />
@@ -189,7 +189,7 @@ function Inspection() {
             ))}
           </dl>
           <Reveal delay={0.1}>
-            <Photo manifest={PHOTOS} name="detail" alt="The rear wing and haunches of a silver McLaren 720S" sizes="(min-width: 768px) 46vw, 92vw" className="mt-10 aspect-[16/9]" />
+            <Photo manifest={PHOTOS} name="detail" alt="The tail and rear wheel of a blue McLaren 720S Spider" sizes="(min-width: 768px) 46vw, 92vw" className="mt-10 aspect-[16/9]" />
           </Reveal>
         </div>
         <ol className="md:col-span-5 md:col-start-8 md:pt-3">

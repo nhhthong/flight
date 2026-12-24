@@ -85,10 +85,10 @@ function Hero() {
 /* ----------------------------------------------------------------- season */
 
 const SEASONS = [
-  { id: 'spring', en: 'Spring', ja: '春', fish: 'Firefly squid, sea bream, bamboo shoot', line: 'The bay warms and the firefly squid come in. Everything is young, and we do very little to it.', photo: 'sashimi', alt: 'Sashimi on a glass plate set on red lacquer' },
-  { id: 'summer', en: 'Summer', ja: '夏', fish: 'Rock oyster, sweetfish, conger eel', line: 'Fish run lean, so we cure and grill more. Sweetfish is salted and cooked over charcoal, whole.', photo: 'tempura', alt: 'Tempura with rice, dipping sauce and miso soup' },
-  { id: 'autumn', en: 'Autumn', ja: '秋', fish: 'Mackerel, matsutake, snow crab from November', line: 'The crab boats leave on the sixth of November. Until then: mackerel pressed overnight, and mushrooms.', photo: 'kaiseki', alt: 'Grilled fish and beef on a glass dish set on red lacquer' },
-  { id: 'winter', en: 'Winter', ja: '冬', fish: 'Yellowtail, cod milt, sweet shrimp', line: 'Cold water makes fat fish. Winter yellowtail from Himi is the reason some guests book a year ahead.', photo: 'nigiri', alt: 'A row of nigiri sushi, most of it tuna' },
+  { id: 'spring', en: 'Spring', ja: '春', fish: 'Firefly squid, sea bream, bamboo shoot', line: 'The bay warms and the firefly squid come in. Everything is young, and we do very little to it.', photo: 'spring', alt: 'Small dishes on red cloth in front of cherry blossom' },
+  { id: 'summer', en: 'Summer', ja: '夏', fish: 'Rock oyster, sweetfish, conger eel', line: 'Fish run lean, so we cure and grill more. Sweetfish is salted and cooked over charcoal, whole.', photo: 'summer', alt: 'A cut-glass bowl and cut bamboo on red lacquer, a green garden behind' },
+  { id: 'autumn', en: 'Autumn', ja: '秋', fish: 'Mackerel, matsutake, snow crab from November', line: 'The crab boats leave on the sixth of November. Until then: mackerel pressed overnight, and mushrooms.', photo: 'autumn', alt: 'Autumn dishes with a chestnut burr, maple leaves and a paper lantern' },
+  { id: 'winter', en: 'Winter', ja: '冬', fish: 'Yellowtail, cod milt, sweet shrimp', line: 'Cold water makes fat fish. Winter yellowtail from Himi is the reason some guests book a year ahead.', photo: 'yellowtail', alt: 'Two pieces of yellowtail nigiri, the front one seared' },
 ]
 
 function Season() {
@@ -209,11 +209,11 @@ function Menu() {
 /* ------------------------------------------------------------------ plates */
 
 const PLATES = [
-  ['nigiri', 'Tuna, three cuts', 'A row of nigiri sushi, most of it tuna'],
+  ['yellowtail', 'Yellowtail, marinated and seared', 'Two pieces of yellowtail nigiri, the front one seared'],
   ['sashimi', 'Mukozuke', 'Sashimi on a glass plate set on red lacquer'],
-  ['kaiseki', 'Yakimono, off the charcoal', 'Grilled fish and beef on a glass dish set on red lacquer'],
-  ['tempura', 'Agemono', 'Tempura with rice, dipping sauce and miso soup'],
-  ['chirashi', 'Chirashi, at lunch on Saturdays', 'Chirashi sushi in a wooden tub'],
+  ['autumn', 'Hassun, in October', 'Autumn dishes with a chestnut burr, maple leaves and a paper lantern'],
+  ['yakimono', 'Yakimono, off the charcoal', 'A whole fish in a painted bowl beside beef, mushrooms and maple leaves'],
+  ['tekkadon', 'Tekkadon, at lunch on Saturdays', 'Slices of raw tuna over rice in a black bowl, with a shiso leaf'],
   ['wagashi', 'Tea and a sweet, to finish', 'A bowl of matcha and a sweet on a lacquered table'],
 ]
 
