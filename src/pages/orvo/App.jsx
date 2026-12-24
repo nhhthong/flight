@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 'motion/react'
-import { SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
+import { MobileMenu, SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
 
 const COLOURS = [
   { id: 'basalt', name: 'Basalt', a: '#3b3f47', b: '#191b1f', edge: '#4a4e57', line: 'Bead-blasted glass that hides fingerprints.' },
@@ -35,7 +35,7 @@ function PhoneBack({ c }) {
 
 function PhoneFront({ c, children }) {
   return (
-    <div className="face absolute inset-0 rounded-[13%/6%] bg-black" style={{ transform: 'translateZ(5px)', boxShadow: `0 0 0 2px ${c.edge}` }}>
+    <div className="face absolute inset-0 rounded-[13%/6%] bg-black" style={{ transform: 'translateZ(5px)', boxShadow: `inset 0 0 0 2px ${c.edge}` }}>
       <div className="absolute inset-[1.6%] overflow-hidden rounded-[11.5%/5.4%] bg-[#0b1230]">
         {children ?? <HomeScreen />}
         <span className="absolute left-1/2 top-[1.6%] h-[2.2%] w-[5%] -translate-x-1/2 rounded-full bg-black" />
@@ -71,6 +71,10 @@ function Phone({ colour = COLOURS[0], w = 300, rotateY, rotateZ, children, class
       <motion.div className="p3d relative aspect-[9/19.4] w-full" style={{ rotateY, rotateZ }}>
         <PhoneFront c={colour}>{children}</PhoneFront>
         <PhoneBack c={colour} />
+        {/* the frame: slices between the two faces, so the rounded corners are solid from the side */}
+        {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((z) => (
+          <span key={z} className="absolute inset-0 rounded-[13%/6%]" style={{ background: colour.edge, transform: `translateZ(${z}px)` }} />
+        ))}
         <span className="absolute inset-y-[5%] left-0 w-[10px]" style={{ background: colour.edge, transform: 'translateX(-5px) rotateY(90deg)' }} />
         <span className="absolute inset-y-[5%] right-0 w-[10px]" style={{ background: colour.edge, transform: 'translateX(5px) rotateY(90deg)' }} />
       </motion.div>
@@ -93,20 +97,24 @@ function Logo() {
 }
 
 function Nav() {
+  const links = [['#camera', 'Camera'], ['#battery', 'Battery'], ['#colours', 'Colours'], ['#compare', 'Compare'], ['#makers', 'Makers']]
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-paper/90">
       <div className="wrap flex h-16 items-center justify-between">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] font-medium text-ink-2 md:flex">
-          {[['#camera', 'Camera'], ['#battery', 'Battery'], ['#colours', 'Colours'], ['#compare', 'Compare'], ['#makers', 'Makers']].map(([h, l]) => (
+          {links.map(([h, l]) => (
             <a key={h} href={h} className="underline-offset-[6px] decoration-azure hover:underline">
               {l}
             </a>
           ))}
         </nav>
-        <a href="#order" className="btn !min-h-[42px] !px-4 text-[15px]">
-          Pre-order the N9
-        </a>
+        <div className="flex items-center gap-2">
+          <a href="#order" className="btn !min-h-[42px] !px-4 text-[15px] whitespace-nowrap">
+            Pre-order<span className="max-sm:hidden">&nbsp;the N9</span>
+          </a>
+          <MobileMenu links={links} panelClassName="border-rule bg-paper" linkClassName="h" />
+        </div>
       </div>
     </header>
   )

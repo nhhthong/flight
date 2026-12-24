@@ -5,7 +5,12 @@
   "h": 900,
   "widths": [
    480,
-   960,
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
    1600
   ],
   "color": "#8d8178",
@@ -16,10 +21,16 @@
  },
  "stone": {
   "dir": "sekitei",
-  "w": 480,
-  "h": 640,
+  "w": 1080,
+  "h": 1440,
   "widths": [
-   480
+   480,
+   800,
+   1080
+  ],
+  "webp": [
+   800,
+   1080
   ],
   "color": "#7c7b7a",
   "title": "Kyoto Tofuku-ji Honbo-Garten 9",
@@ -29,12 +40,18 @@
  },
  "gravel": {
   "dir": "sekitei",
-  "w": 480,
-  "h": 640,
+  "w": 1080,
+  "h": 1440,
   "widths": [
-   480
+   480,
+   800,
+   1080
   ],
-  "color": "#797673",
+  "webp": [
+   800,
+   1080
+  ],
+  "color": "#7a7673",
   "title": "Raked gravel as flowing water, Japanese garden at Kew - geograph.org.uk - 2711289",
   "author": "David Hawgood",
   "license": "CC BY-SA 2.0",
@@ -46,6 +63,9 @@
   "h": 1280,
   "widths": [
    480,
+   960
+  ],
+  "webp": [
    960
   ],
   "color": "#67686a",
@@ -60,36 +80,53 @@
   "h": 1067,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#61615a",
-  "title": "Fort Worth Japanese Garden October 2019 03 (Karesansui Dry Landscape Garden)",
-  "author": "Michael Barera",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Fort_Worth_Japanese_Garden_October_2019_03_%28Karesansui_Dry_Landscape_Garden%29.jpg"
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#757977",
+  "title": "Zen-style garden at Meijer Gardens",
+  "author": "MSwierenga",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Zen-style_garden_at_Meijer_Gardens.jpg"
  },
  "restore": {
   "dir": "sekitei",
-  "w": 960,
-  "h": 640,
+  "w": 1600,
+  "h": 1067,
   "widths": [
    480,
-   960
+   800,
+   1200,
+   1600
   ],
-  "color": "#787c70",
-  "title": "Hōkoku-ji, Rock Garden (Zen garden) 001",
-  "author": "Naokijp",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:H%C5%8Dkoku-ji%2C_Rock_Garden_%28Zen_garden%29_001.jpg"
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#847964",
+  "title": "Ryogen-in Daitokuji (Kita-Ku Kyoto) Kodatei hdsr S5 03",
+  "author": "Hyppolyte de Saint-Rambert",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ryogen-in_Daitokuji_%28Kita-Ku_Kyoto%29_Kodatei_hdsr_S5_03.jpg"
  },
  "keep": {
   "dir": "sekitei",
-  "w": 960,
-  "h": 640,
+  "w": 1600,
+  "h": 1067,
   "widths": [
    480,
-   960
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
+   1600
   ],
   "color": "#726f5c",
   "title": "Ryoan-ji, Hojo Teien (Rock Garden) -2 (April 2016) - panoramio",
@@ -99,17 +136,23 @@
  },
  "basin": {
   "dir": "sekitei",
-  "w": 960,
-  "h": 720,
+  "w": 1600,
+  "h": 1200,
   "widths": [
    480,
-   960
+   800,
+   1200,
+   1600
   ],
-  "color": "#4f4f49",
-  "title": "Ginzanji (Osaka Tennoji-ku) Temple hdsr S5 03",
-  "author": "Hyppolyte de Saint-Rambert",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Ginzanji_%28Osaka_Tennoji-ku%29_Temple_hdsr_S5_03.jpg"
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#35362b",
+  "title": "Ryoan-ji (2660327228)",
+  "author": "KimonBerlin",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ryoan-ji_%282660327228%29.jpg"
  },
  "ryoanji": {
   "dir": "sekitei",
@@ -117,7 +160,12 @@
   "h": 1200,
   "widths": [
    480,
-   960,
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
    1600
   ],
   "color": "#6f7073",
@@ -128,10 +176,17 @@
  },
  "tofukuji": {
   "dir": "sekitei",
-  "w": 480,
-  "h": 360,
+  "w": 1441,
+  "h": 1081,
   "widths": [
-   480
+   480,
+   800,
+   1200,
+   1441
+  ],
+  "webp": [
+   800,
+   1441
   ],
   "color": "#5a5955",
   "title": "Kyoto 20101018 110138",
@@ -141,11 +196,17 @@
  },
  "shodenji": {
   "dir": "sekitei",
-  "w": 960,
-  "h": 720,
+  "w": 1600,
+  "h": 1200,
   "widths": [
    480,
-   960
+   800,
+   1200,
+   1600
+  ],
+  "webp": [
+   800,
+   1600
   ],
   "color": "#80807f",
   "title": "Zen Garden, Shōden-ji Temple in Kyoto - 2005",

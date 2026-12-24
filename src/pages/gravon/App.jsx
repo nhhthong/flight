@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion, useScroll, useSpring, useMotionValueEvent } from 'motion/react'
-import { SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
+import { MobileMenu, SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
 
 /* ------------------------------------------------- the arm, as a drawing */
 
@@ -123,20 +123,25 @@ function Mark() {
 }
 
 function Nav() {
+  const links = [['#tasks', 'Tasks'], ['#range', 'Range'], ['#payback', 'Payback'], ['#install', 'Install day'], ['#crew', 'Field crew']]
   return (
     <header className="sticky top-0 z-50 border-b border-rule-2 bg-paper">
       <div className="wrap flex h-16 items-center justify-between">
         <Mark />
         <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] font-medium md:flex">
-          {[['#tasks', 'Tasks'], ['#range', 'Range'], ['#payback', 'Payback'], ['#install', 'Install day'], ['#crew', 'Field crew']].map(([h, l]) => (
+          {links.map(([h, l]) => (
             <a key={h} href={h} className="lnk decoration-transparent hover:decoration-current">
               {l}
             </a>
           ))}
         </nav>
-        <a href="#demo" className="btn btn-1 !min-h-[42px] !px-4 text-[15px]">
-          Request a demo
-        </a>
+        <div className="flex items-center gap-2">
+          <a href="#demo" className="btn btn-1 !min-h-[42px] !px-4 text-[15px] whitespace-nowrap">
+            <span className="sm:hidden">Get a demo</span>
+            <span className="max-sm:hidden">Request a demo</span>
+          </a>
+          <MobileMenu links={links} panelClassName="border-rule-2 bg-paper" linkClassName="h3" />
+        </div>
       </div>
     </header>
   )

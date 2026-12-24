@@ -5,14 +5,19 @@
   "h": 900,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#3c4647",
-  "title": "Lamborghini Aventador SVJ 2019 grey",
-  "author": "Calreyn88",
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#424d3d",
+  "title": "Lamborghini Aventador SVJ, Paris Motor Show 2018, IMG 0656",
+  "author": "Alexander Migl",
   "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_SVJ_2019_grey.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_SVJ%2C_Paris_Motor_Show_2018%2C_IMG_0656.jpg"
  },
  "sf90": {
   "dir": "corsara",
@@ -20,27 +25,39 @@
   "h": 1000,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#87707d",
-  "title": "Ferrari SF90 Stradale Mayfair",
-  "author": "Calreyn88",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Ferrari_SF90_Stradale_Mayfair.jpg"
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#745b50",
+  "title": "Ferrari SF90 Stradale (2021) (52571198763)",
+  "author": "Charles from Port Chester, New York",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ferrari_SF90_Stradale_%282021%29_%2852571198763%29.jpg"
  },
  "svj": {
   "dir": "corsara",
-  "w": 480,
-  "h": 300,
+  "w": 1600,
+  "h": 1000,
   "widths": [
-   480
+   480,
+   800,
+   1200,
+   1600
   ],
-  "color": "#7d7579",
-  "title": "Lamborghini Aventador SVJ 13",
-  "author": "Calreyn88",
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#445934",
+  "title": "Lamborghini Aventador SVJ NYIAS 2019",
+  "author": "Kevauto",
   "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_SVJ_13.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_SVJ_NYIAS_2019.jpg"
  },
  "p720s": {
   "dir": "corsara",
@@ -48,14 +65,19 @@
   "h": 1000,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#828796",
-  "title": "McLaren 720S 20",
-  "author": "Calreyn88",
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#303d45",
+  "title": "McLaren 720S Spider Genf 2019 1Y7A5679",
+  "author": "Alexander Migl",
   "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:McLaren_720S_20.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:McLaren_720S_Spider_Genf_2019_1Y7A5679.jpg"
  },
  "gt3rs": {
   "dir": "corsara",
@@ -63,28 +85,38 @@
   "h": 1000,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#846569",
-  "title": "Porsche 992 GT3 RS - 2026",
-  "author": "Mustang Joe",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Porsche_992_GT3_RS_-_2026.jpg"
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#7d828a",
+  "title": "Black Porsche 992 GT3 RS in Los Gatos dllu",
+  "author": "Daniel Lu",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Black_Porsche_992_GT3_RS_in_Los_Gatos_dllu.jpg"
  },
  "huracan": {
   "dir": "corsara",
-  "w": 960,
-  "h": 600,
+  "w": 1414,
+  "h": 884,
   "widths": [
    480,
-   960
+   800,
+   1414
   ],
-  "color": "#677482",
-  "title": "Lamborghini Huracán Tecnica 1X7A7432",
+  "webp": [
+   800,
+   1414
+  ],
+  "color": "#7b6a4a",
+  "title": "Lamborghini Huracán Tecnica IMG 7298",
   "author": "Alexander-93",
   "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Hurac%C3%A1n_Tecnica_1X7A7432.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Hurac%C3%A1n_Tecnica_IMG_7298.jpg"
  },
  "pista": {
   "dir": "corsara",
@@ -92,14 +124,19 @@
   "h": 1000,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#66696f",
-  "title": "Ferrari 488 Pista Blue",
-  "author": "Calreyn88",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Ferrari_488_Pista_Blue.jpg"
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#4d2521",
+  "title": "Ferrari 488 Pista 2 Genf 2018",
+  "author": "Alexander Migl",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ferrari_488_Pista_2_Genf_2018.jpg"
  },
  "detail": {
   "dir": "corsara",
@@ -107,13 +144,18 @@
   "h": 900,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#625e5a",
-  "title": "McLaren 720S, IAA 2017, (1Y7A3406)",
-  "author": "Matti Blume",
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#353f47",
+  "title": "McLaren 720S Spider Genf 2019 1Y7A5683",
+  "author": "Alexander Migl",
   "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:McLaren_720S%2C_IAA_2017%2C_%281Y7A3406%29.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:McLaren_720S_Spider_Genf_2019_1Y7A5683.jpg"
  }
 }

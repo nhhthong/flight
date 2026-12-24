@@ -122,8 +122,45 @@ const SITES = [
 ]
 export { SITES }
 
-/** Small floating switcher that moves between the demo sites. */
-export function SiteSwitcher({ current, dark = false }) {
+/**
+ * Menu button and drop-down for narrow screens. Goes inside a fixed or sticky header, which the
+ * panel hangs from. `className` says when to hide it; `panelClassName` and `linkClassName` style it.
+ */
+export function MobileMenu({ links, label = 'Menu', className = 'md:hidden', panelClassName = '', linkClassName = '' }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const close = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [open])
+  return (
+    <div className={className}>
+      <button type="button" className="grid h-[42px] w-[42px] place-items-center" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
+        <svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d={open ? 'M4 4l14 14M18 4L4 18' : 'M2 7h18M2 15h18'} />
+        </svg>
+      </button>
+      {open && (
+        <nav aria-label={label} className={`absolute inset-x-0 top-full border-y py-3 shadow-xl ${panelClassName}`}>
+          <div className="wrap grid gap-1">
+            {links.map(([h, l]) => (
+              <a key={h} href={h} onClick={() => setOpen(false)} className={`py-2.5 text-[1.5rem] ${linkClassName}`}>
+                {l}
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Small floating switcher that moves between the demo sites. On phones it is an icon in the right
+ * corner, clear of the left-aligned buttons; `phoneLeft` is for a page that uses that corner itself.
+ */
+export function SiteSwitcher({ current, dark = false, phoneLeft = false }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -138,10 +175,10 @@ export function SiteSwitcher({ current, dark = false }) {
     }
   }, [])
   const shell = dark
-    ? 'bg-white/10 text-white border-white/15 backdrop-blur-xl'
+    ? 'bg-[#1d1e23]/95 text-white border-white/20 backdrop-blur-xl'
     : 'bg-black/80 text-white border-black/10 backdrop-blur-xl'
   return (
-    <div ref={ref} className="fixed bottom-4 left-4 z-[90] font-[system-ui,sans-serif] text-[13px] leading-none">
+    <div ref={ref} className={`fixed bottom-4 z-[90] flex flex-col sm:left-4 sm:right-auto sm:items-start ${phoneLeft ? 'left-4 items-start' : 'right-4 items-end'} font-[system-ui,sans-serif] text-[13px] leading-none`}>
       {open && (
         <div className={`mb-2 max-h-[70svh] w-64 overflow-y-auto rounded-2xl border p-1.5 shadow-2xl ${shell}`}>
           <a href="../" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 hover:bg-white/10">
@@ -170,7 +207,7 @@ export function SiteSwitcher({ current, dark = false }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`flex h-11 items-center gap-2 rounded-full border px-4 shadow-xl transition-transform active:scale-95 ${shell}`}
+        className={`flex h-11 w-11 items-center justify-center gap-2 rounded-full border shadow-xl sm:w-auto sm:px-4 transition-transform active:scale-95 ${shell}`}
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
           <rect width="6" height="6" rx="1.5" />
@@ -178,7 +215,7 @@ export function SiteSwitcher({ current, dark = false }) {
           <rect y="8" width="6" height="6" rx="1.5" opacity=".6" />
           <rect x="8" y="8" width="6" height="6" rx="1.5" opacity=".35" />
         </svg>
-        Switch site
+        <span className="sr-only sm:not-sr-only">Switch site</span>
       </button>
     </div>
   )
@@ -212,12 +249,12 @@ export function useActiveSection(ids) {
 export function Photo({ manifest, name, alt, sizes = '100vw', priority = false, className = '', imgClassName = '', style, base = '../photos/' }) {
   const p = manifest[name]
   if (!p) return null
-  const set = (ext) => p.widths.map((w) => `${base}${p.dir}/${name}-${w}.${ext} ${w}w`).join(', ')
+  const set = (ext, widths) => widths.map((w) => `${base}${p.dir}/${name}-${w}.${ext} ${w}w`).join(', ')
   const last = p.widths[p.widths.length - 1]
   return (
     <picture className={`block overflow-hidden ${className}`} style={{ backgroundColor: p.color, ...style }}>
-      <source type="image/avif" srcSet={set('avif')} sizes={sizes} />
-      <source type="image/webp" srcSet={set('webp')} sizes={sizes} />
+      <source type="image/avif" srcSet={set('avif', p.widths)} sizes={sizes} />
+      <source type="image/webp" srcSet={set('webp', p.webp)} sizes={sizes} />
       <img
         src={`${base}${p.dir}/${name}-${last}.webp`}
         alt={alt}

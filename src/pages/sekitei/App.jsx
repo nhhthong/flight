@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { Reveal, SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
+import { Reveal, RiseText, SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import PHOTOS from '../../shared/photos/sekitei.json'
+import { createSand } from './sand.js'
 
 function Mark({ className = '' }) {
   return (
@@ -18,7 +19,7 @@ function Mark({ className = '' }) {
 
 function Nav() {
   const [open, setOpen] = useState(false)
-  const links = [['#elements', 'The garden'], ['#work', 'What we do'], ['#rake', 'Rake'], ['#estimate', 'Estimate']]
+  const links = [['#rake', 'Rake'], ['#elements', 'The garden'], ['#work', 'What we do'], ['#estimate', 'Estimate']]
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-sand/88 backdrop-blur-md">
       <div className="wrap flex h-[68px] items-center justify-between">
@@ -54,37 +55,152 @@ function Nav() {
   )
 }
 
+/** Follows a path at walking pace, a few points a frame, so the first pass of the rake is seen being made. */
+function walk(sand, pts, done) {
+  let i = 0
+  let raf
+  const step = () => {
+    const n = Math.min(pts.length, i + 5)
+    sand.rake(pts.slice(Math.max(0, i - 2), n))
+    i = n
+    if (i < pts.length) raf = requestAnimationFrame(step)
+    else done?.()
+  }
+  raf = requestAnimationFrame(step)
+  return () => cancelAnimationFrame(raf)
+}
+
+const wave = (W, H, k) =>
+  Array.from({ length: 130 }, (_, i) => {
+    const t = i / 129
+    return [W * (1.03 - t * 1.06), H * (0.5 + 0.09 * k) + Math.sin(t * Math.PI * 2.6 + 0.6) * H * 0.13]
+  })
+
 function Hero() {
+  const reduce = useReducedMotion()
+  const canvas = useRef(null)
+  const sand = useRef(null)
+  const trail = useRef([])
+  const cancel = useRef(null)
+  const [touched, setTouched] = useState(false)
+
+  useEffect(() => {
+    const c = canvas.current
+    const s = (sand.current = createSand(c))
+    if (!s) return
+    const lay = () => {
+      cancel.current?.()
+      s.fit()
+      const [W, H] = s.size()
+      const passes = [-1, 0, 1].map((k) => wave(W, H, (k * 114) / (H * 0.09)))
+      if (reduce) return passes.forEach((p) => s.rake(p))
+      const next = (i) => {
+        if (passes[i]) cancel.current = walk(s, passes[i], () => next(i + 1))
+      }
+      next(0)
+    }
+    lay()
+    let w = c.clientWidth
+    // Only a new width lays the garden again: phones change the height whenever the address bar moves.
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(c.clientWidth - w) < 3) return
+      w = c.clientWidth
+      lay()
+    })
+    ro.observe(c)
+    return () => {
+      ro.disconnect()
+      cancel.current?.()
+      s.stop()
+    }
+  }, [reduce])
+
+  const at = (e) => {
+    const r = canvas.current.getBoundingClientRect()
+    return [e.clientX - r.left, e.clientY - r.top]
+  }
+  const drag = (e) => {
+    if (!sand.current || (e.pointerType === 'mouse' && e.buttons !== 1)) return
+    const p = at(e)
+    const t = trail.current
+    const q = t[t.length - 1]
+    if (q && Math.hypot(p[0] - q[0], p[1] - q[1]) < 5) return
+    cancel.current?.()
+    // four points back is enough to keep the teeth parallel through a bend
+    trail.current = [...t.slice(-4), p]
+    sand.current.rake(trail.current)
+    if (!touched) setTouched(true)
+  }
+  const end = () => (trail.current = [])
+  return (
+    <section id="rake" className="relative flex min-h-[100svh] flex-col overflow-hidden bg-sand-2">
+      <canvas
+        ref={canvas}
+        className="rake absolute inset-0 h-full w-full"
+        role="img"
+        aria-label="A bed of raked gravel in low sun. Drag across it to rake; double-click to rake a ring."
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          trail.current = [at(e)]
+        }}
+        onPointerMove={drag}
+        onPointerUp={end}
+        onPointerCancel={end}
+        onDoubleClick={(e) => {
+          const [x, y] = at(e)
+          sand.current?.ring(x, y, 176)
+          sand.current?.ring(x, y, 62)
+          setTouched(true)
+        }}
+      />
+      <div className="wrap pointer-events-none relative flex flex-1 flex-col justify-between pb-[clamp(5.5rem,6vw,4rem)] pt-[calc(68px+clamp(2rem,6svh,5rem))] md:pb-[clamp(2.5rem,5vw,4rem)]">
+        <h1 className="h max-w-[12ch] text-[clamp(3rem,9.4vw,9.5rem)]">
+          <RiseText text="A garden of stone, gravel and nothing else" />
+        </h1>
+        <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-[30rem] bg-sand/92 p-6">
+            <p>Sekitei designs, builds and keeps karesansui: the Japanese dry garden, where raked gravel stands in for water and a few stones for mountains.</p>
+            <div className="pointer-events-auto mt-5 flex flex-wrap gap-3">
+              <a href="#talk" className="btn">
+                Plan a garden
+              </a>
+              <button
+                type="button"
+                className="btn btn-line"
+                onClick={() => {
+                  cancel.current?.()
+                  sand.current?.comb()
+                  setTouched(true)
+                }}
+              >
+                Smooth it over
+              </button>
+            </div>
+          </div>
+          <p className={`rounded-full bg-stone px-4 py-2 text-[0.95rem] text-sand transition-opacity duration-500 ${touched ? 'opacity-0' : ''}`}>Drag across the gravel to rake it</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** The real thing, opening from a frame to the full width of the page as it arrives. */
+function Veranda() {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '14%'])
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const clip = useTransform(scrollYProgress, [0.05, 0.45], ['inset(12% 14%)', 'inset(0% 0%)'])
+  const y = useTransform(scrollYProgress, [0, 1], ['-6%', '6%'])
   return (
-    <section ref={ref} className="pt-[68px]">
-      <div className="wrap grid gap-8 pb-10 pt-[clamp(2.5rem,7vw,6rem)] md:grid-cols-12 md:items-end">
-        <Reveal className="md:col-span-8">
-          <h1 className="h text-[clamp(2.9rem,8.4vw,8rem)]">A garden of stone, gravel and nothing else</h1>
-        </Reveal>
-        <Reveal delay={0.1} className="md:col-span-4">
-          <p className="max-w-[38ch] text-stone-2">Sekitei designs, builds and keeps karesansui: the Japanese dry garden, where raked gravel stands in for water and a few stones for mountains.</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href="#talk" className="btn">
-              Plan a garden
-            </a>
-            <a href="#rake" className="btn btn-line">
-              Try the rake
-            </a>
-          </div>
-        </Reveal>
-      </div>
-      <div className="relative h-[min(78svh,820px)] overflow-hidden">
+    <section ref={ref} className="pt-[clamp(4rem,9vw,8rem)]">
+      <motion.div className="relative h-[100svh] overflow-hidden" style={reduce ? undefined : { clipPath: clip }}>
         <motion.div className="absolute inset-x-0 -top-[8%] h-[116%]" style={reduce ? undefined : { y }}>
-          <Photo manifest={PHOTOS} name="hero" alt="A dry garden of raked white gravel with groups of dark stones, seen from a temple veranda" priority sizes="100vw" className="h-full" />
+          <Photo manifest={PHOTOS} name="hero" alt="A dry garden of raked white gravel with groups of dark stones, seen from a temple veranda" sizes="100vw" className="h-full" />
         </motion.div>
-        <p className="tate absolute right-[var(--gutter)] top-8 text-[1.5rem] text-white drop-shadow-[0_1px_10px_rgb(0_0_0/0.55)]" lang="ja" aria-hidden="true">
+        <p className="tate absolute right-[max(var(--gutter),4vw)] top-24 text-[clamp(2.4rem,5vw,4.5rem)] text-white drop-shadow-[0_1px_18px_rgb(0_0_0/0.6)]" lang="ja" aria-hidden="true">
           枯山水
         </p>
-      </div>
+      </motion.div>
     </section>
   )
 }
@@ -109,7 +225,7 @@ function Elements() {
           <Reveal as="li" key={e.k} delay={i * 0.08} className={i === 1 ? 'md:mt-20' : i === 2 ? 'md:mt-40' : ''}>
             <div className="relative">
               <Photo manifest={PHOTOS} name={e.photo} alt={e.alt} sizes="(min-width: 768px) 30vw, 92vw" className="aspect-[3/4]" />
-              <p className="jp absolute -bottom-7 right-4 text-[4.6rem] leading-none text-white mix-blend-difference" lang="ja" aria-hidden="true">
+              <p className="jp absolute bottom-0 right-0 bg-sand pl-4 pt-4 text-[3.6rem] leading-none text-stone" lang="ja" aria-hidden="true">
                 {e.ja}
               </p>
             </div>
@@ -154,7 +270,7 @@ function Work() {
           </div>
         </div>
         <div role="tabpanel" className="md:col-span-6 md:col-start-7">
-          <Photo manifest={PHOTOS} name={['build', 'restore', 'keep'][i]} alt={['A newly laid dry garden with stones and raked gravel', 'A temple garden of gravel, stones and clipped pines', 'A raked gravel garden kept in clean lines'][i]} sizes="(min-width: 768px) 46vw, 92vw" className="aspect-[3/2]" />
+          <Photo manifest={PHOTOS} name={['build', 'restore', 'keep'][i]} alt={['A modern dry garden of upright stones in raked gravel, a white wall behind', 'Rings raked round a flat stone between two pines, by an old earthen wall', 'A raked gravel garden kept in clean lines'][i]} sizes="(min-width: 768px) 46vw, 92vw" className="aspect-[3/2]" />
           <p className="mt-7 max-w-[50ch] text-[1.1rem] text-sand/85">{w.d}</p>
           <ol className="mt-7 flex flex-wrap gap-x-2 gap-y-2">
             {w.steps.map((s, k) => (
@@ -165,159 +281,6 @@ function Work() {
             ))}
           </ol>
         </div>
-      </div>
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------- rake */
-
-// A patch of gravel you can rake: each stroke lays five parallel grooves, shaded as if lit from the top left.
-function RakePad() {
-  const ref = useRef(null)
-  const last = useRef(null)
-  const [dirty, setDirty] = useState(false)
-
-  const paintBase = () => {
-    const c = ref.current
-    const x = c.getContext('2d')
-    const { width: W, height: H } = c
-    x.fillStyle = '#d9d5cb'
-    x.fillRect(0, 0, W, H)
-    // grain
-    const n = Math.round((W * H) / 26)
-    for (let i = 0; i < n; i++) {
-      const v = 150 + Math.random() * 95
-      x.fillStyle = `rgba(${v},${v - 3},${v - 12},${0.35 + Math.random() * 0.4})`
-      const s = 0.8 + Math.random() * 1.8
-      x.fillRect(Math.random() * W, Math.random() * H, s, s)
-    }
-  }
-  const groove = (ax, ay, bx, by) => {
-    const c = ref.current
-    const x = c.getContext('2d')
-    const dpr = c.width / c.clientWidth
-    const dx = bx - ax
-    const dy = by - ay
-    const len = Math.hypot(dx, dy) || 1
-    const nx = -dy / len
-    const ny = dx / len
-    x.lineCap = 'round'
-    for (let t = -2; t <= 2; t++) {
-      const o = t * 11 * dpr
-      const line = (off, style, w) => {
-        x.strokeStyle = style
-        x.lineWidth = w * dpr
-        x.beginPath()
-        x.moveTo(ax + nx * o + off, ay + ny * o + off)
-        x.lineTo(bx + nx * o + off, by + ny * o + off)
-        x.stroke()
-      }
-      line(0, 'rgba(96,90,78,0.3)', 3.6)
-      line(-1.6 * dpr, 'rgba(60,55,46,0.2)', 1.4)
-      line(2.4 * dpr, 'rgba(255,253,246,0.7)', 1.8)
-    }
-  }
-  const rings = (cx, cy) => {
-    const c = ref.current
-    const x = c.getContext('2d')
-    const dpr = c.width / c.clientWidth
-    for (let r = 26; r <= 70; r += 11) {
-      const arc = (off, style, w) => {
-        x.strokeStyle = style
-        x.lineWidth = w * dpr
-        x.beginPath()
-        x.arc(cx + off, cy + off, r * dpr, 0, Math.PI * 2)
-        x.stroke()
-      }
-      arc(0, 'rgba(96,90,78,0.3)', 3.6)
-      arc(2.2 * dpr, 'rgba(255,253,246,0.7)', 1.8)
-    }
-  }
-  const reset = () => {
-    paintBase()
-    const c = ref.current
-    const dpr = c.width / c.clientWidth
-    // start with the gravel combed in long straight lines
-    for (let y = 30 * dpr; y < c.height; y += 55 * dpr) groove(0, y, c.width, y)
-    setDirty(false)
-  }
-  useEffect(() => {
-    const c = ref.current
-    const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      c.width = Math.round(c.clientWidth * dpr)
-      c.height = Math.round(c.clientHeight * dpr)
-      reset()
-    }
-    fit()
-    let w = c.clientWidth
-    const ro = new ResizeObserver(() => {
-      if (Math.abs(c.clientWidth - w) > 2) {
-        w = c.clientWidth
-        fit()
-      }
-    })
-    ro.observe(c)
-    return () => ro.disconnect()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const pos = (e) => {
-    const c = ref.current
-    const r = c.getBoundingClientRect()
-    const k = c.width / r.width
-    return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]
-  }
-  return (
-    <div className="relative">
-      <canvas
-        ref={ref}
-        className="rake block h-[clamp(300px,52vw,560px)] w-full"
-        role="img"
-        aria-label="A patch of gravel. Drag across it to rake lines; double-click to draw rings."
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          last.current = pos(e)
-        }}
-        onPointerMove={(e) => {
-          if (!last.current) return
-          const p = pos(e)
-          if (Math.hypot(p[0] - last.current[0], p[1] - last.current[1]) < 6) return
-          groove(...last.current, ...p)
-          last.current = p
-          if (!dirty) setDirty(true)
-        }}
-        onPointerUp={() => (last.current = null)}
-        onPointerCancel={() => (last.current = null)}
-        onDoubleClick={(e) => {
-          rings(...pos(e))
-          setDirty(true)
-        }}
-      />
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-        <button type="button" onClick={reset} className={`btn pointer-events-auto !min-h-[44px] transition-opacity ${dirty ? '' : 'opacity-0'}`} tabIndex={dirty ? 0 : -1}>
-          Smooth it over
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function Rake() {
-  return (
-    <section id="rake" className="py-[clamp(5rem,11vw,10rem)]">
-      <div className="wrap grid gap-6 md:grid-cols-12 md:items-end">
-        <Reveal className="md:col-span-7">
-          <p className="mono">Try it</p>
-          <h2 className="h mt-3 text-[clamp(2.2rem,5vw,4.4rem)]">Raking is the upkeep, and the point</h2>
-        </Reveal>
-        <Reveal delay={0.08} className="md:col-span-4 md:col-start-9">
-          <p className="text-stone-2">Drag across the gravel to pull a five-tooth rake through it. Double-click to ring a stone that is not there yet. Ten quiet minutes a week is all a real one asks.</p>
-        </Reveal>
-      </div>
-      <div className="mt-10">
-        <RakePad />
       </div>
     </section>
   )
@@ -350,7 +313,7 @@ function Estimate({ setBrief }) {
             <p className="mt-5 max-w-[40ch] text-stone-2">Most of the cost is stone and the days it takes to set it. Size the garden here for a first figure; a visit turns it into a fixed quote.</p>
           </Reveal>
           <Reveal delay={0.1}>
-            <Photo manifest={PHOTOS} name="basin" alt="A stone water basin with bamboo ladles laid across it" sizes="(min-width: 768px) 38vw, 92vw" className="mt-9 aspect-[4/3]" />
+            <Photo manifest={PHOTOS} name="basin" alt="A round stone water basin under a bamboo spout, among wet pebbles" sizes="(min-width: 768px) 38vw, 92vw" className="mt-9 aspect-[4/3]" />
           </Reveal>
         </div>
         <div className="md:col-span-6 md:col-start-7">
@@ -507,9 +470,9 @@ export default function App() {
       <Nav />
       <main id="top">
         <Hero />
+        <Veranda />
         <Elements />
         <Work />
-        <Rake />
         <Estimate setBrief={setBrief} />
         <Study />
         <Talk brief={brief} setBrief={setBrief} />

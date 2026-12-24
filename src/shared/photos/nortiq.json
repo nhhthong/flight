@@ -5,13 +5,18 @@
   "h": 800,
   "widths": [
    480,
-   960,
+   800,
+   1200,
    1600
   ],
-  "color": "#83858f",
-  "title": "Rabelo boats and Ribeira seen from Cais de Gaia, 20250605 1623 9879",
-  "author": "Jakub Hałun",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Rabelo_boats_and_Ribeira_seen_from_Cais_de_Gaia%2C_20250605_1623_9879.jpg"
+  "webp": [
+   800,
+   1600
+  ],
+  "color": "#5f534e",
+  "title": "Puente de Don Luis I, Oporto, Portugal, 2019-06-02, DD 29-31 HDR",
+  "author": "Diego Delso",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Puente_de_Don_Luis_I%2C_Oporto%2C_Portugal%2C_2019-06-02%2C_DD_29-31_HDR.jpg"
  }
 }

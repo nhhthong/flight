@@ -72,7 +72,7 @@ Die-cut stickers you can drag, a playable round of the studio's game, and a crew
 
 ### Corsara: supercars
 
-Full-bleed photographs and wide type on black. A stock list you can filter by maker, the makers' published figures for each model, and a loan calculator that reprices as you move the sliders.
+Full-bleed photographs and wide type on black. A showroom you walk through sideways as you scroll, a head-to-head that sets any two cars against each other on the makers' published figures, and a loan calculator that reprices as you move the sliders. Phones get the stock as a plain list.
 
 <p>
   <img src="docs/screenshots/corsara-hero.jpg" alt="Corsara hero" width="49%" />
@@ -81,7 +81,7 @@ Full-bleed photographs and wide type on black. A stock list you can filter by ma
 
 ### Shiosai: Japanese restaurant
 
-An eight-seat counter in Kanazawa. A menu that changes with the season you pick, vertical Japanese script, a sideways strip of dishes, and a booking form where you choose seats at the counter.
+An eight-seat counter in Kanazawa. A full-screen season section that opens on today's season, with blossom, fireflies, maple leaves or snow in the air, vertical Japanese script, a sideways strip of dishes, and a booking form where you choose seats at the counter.
 
 <p>
   <img src="docs/screenshots/shiosai-hero.jpg" alt="Shiosai hero" width="49%" />
@@ -90,7 +90,7 @@ An eight-seat counter in Kanazawa. A menu that changes with the season you pick,
 
 ### Sekitei: karesansui gardens
 
-Dry stone gardens, designed, built and kept. Stone, gravel and a lot of empty space, a patch of gravel you can rake with the pointer, and an estimator that sizes a garden.
+Dry stone gardens, designed, built and kept. The first screen is a bed of gravel lit from the side by a WebGL shader: drag to rake it, double-click for a ring. Below it, stone, a lot of empty space, and an estimator that sizes a garden.
 
 <p>
   <img src="docs/screenshots/sekitei-hero.jpg" alt="Sekitei hero" width="49%" />
@@ -99,7 +99,7 @@ Dry stone gardens, designed, built and kept. Stone, gravel and a lot of empty sp
 
 ### Zenkai: radio-controlled cars
 
-The first screen is a three.js yard. Press Take the wheel and drive the car with W A S D, the arrow keys or the on-screen pad: knock cones over, slide on the handbrake, collect the green cells. Each of the three models has its own speed and grip.
+The first screen is a three.js yard. Press Take the wheel and drive the car with W A S D, the arrow keys or the on-screen pad: knock cones over, slide on the handbrake, collect the green cells, and go round the white line to set a lap time. Each of the three models has its own speed and grip.
 
 <p>
   <img src="docs/screenshots/zenkai-hero.jpg" alt="Zenkai hero" width="49%" />
@@ -139,11 +139,17 @@ index.html              Home page
 <company>/index.html    One HTML entry per company
 src/pages/<company>/    App.jsx, theme.css, main.jsx
 src/pages/hinoma/       Also scene.jsx, the three.js scenes
+src/pages/shiosai/      Also drift.jsx, the falling petals, leaves and snow
+src/pages/sekitei/      Also sand.js, the gravel bed and its shader
 src/pages/zenkai/       Also scene.jsx, the drivable yard
 src/shared/             Shared hooks, site switcher, Photo component and base styles
 src/shared/photos/      One manifest per site: sizes, placeholder colour, credits
-public/photos/          The photographs, as AVIF and WebP in three widths
+public/photos/          The photographs, as AVIF and WebP
+public/previews/        Home page previews, cut from the screenshots
+public/og/              Social cards, one per page
 scripts/photos.py       Fetches and resizes the photographs
+scripts/previews.py     Rebuilds public/previews and public/og
+scripts/wordmarks.py    Cuts each company's typeface down to its name, for the home page
 docs/screenshots/       Images used in this README
 ```
 
@@ -153,11 +159,11 @@ Each company is its own Vite entry with its own stylesheet and fonts, so no page
 
 - three.js is never in a page's first bundle. Hinoma and Zenkai load their scenes as a separate chunk after the text has painted, and a canvas only renders while it is on screen.
 - The Japanese typefaces are loaded after first paint, so their `@font-face` rules do not block rendering.
-- Photographs are AVIF with a WebP fallback at 480, 960 and 1600 px. A typical 1600 px AVIF is about 100 kB; the gravel gardens compress worst and reach 400 kB. Every photo reserves its box and shows its average colour until it arrives, and all but the first screen load lazily.
+- Photographs are AVIF at up to four widths (480, 800, 1200 and 1600 px), with a WebP fallback at two. Each file has a byte budget: detailed pictures step down in quality until they fit or reach a floor. A typical 1600 px AVIF is about 90 kB; the gravel gardens compress worst and reach 260 kB. Every photo reserves its box and shows its average colour until it arrives, and all but the first screen load lazily.
 
 ## Photographs
 
-The photographs come from [Wikimedia Commons](https://commons.wikimedia.org) under CC0, CC BY and CC BY-SA licences. Each page lists its photographers in the footer under Photo credits. They show real cars, food and gardens, not the invented companies. Orvo, Gravon and Sootfox are drawn in code on purpose and use no photographs.
+The photographs come from [Wikimedia Commons](https://commons.wikimedia.org) in the public domain or under CC0, CC BY and CC BY-SA licences. Each page lists its photographers in the footer under Photo credits. They show real cars, food and gardens, not the invented companies. Orvo, Gravon and Sootfox are drawn in code on purpose and use no photographs.
 
 `scripts/photos.src.json` lists every file with its author and licence. To add or change one, edit that list and run:
 
@@ -165,7 +171,9 @@ The photographs come from [Wikimedia Commons](https://commons.wikimedia.org) und
 python3 scripts/photos.py
 ```
 
-It needs Python 3 with Pillow 11 or newer.
+It needs Python 3 with a Pillow build that can write AVIF (the wheels from PyPI can, from 11.3). Downloads are spaced 20 seconds apart, because Commons refuses faster scripts. Originals are cached in `.cache/photos`.
+
+After replacing a `docs/screenshots/<site>-hero.jpg`, run `python3 scripts/previews.py` to refresh the home page previews and social cards.
 
 ## Deployment
 

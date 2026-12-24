@@ -1,46 +1,24 @@
 {
  "corsara": {
   "hero": {
-   "file": "Lamborghini Aventador SVJ 2019 grey.jpg",
-   "author": "Calreyn88",
+   "file": "Lamborghini Aventador SVJ, Paris Motor Show 2018, IMG 0656.jpg",
+   "author": "Alexander Migl",
    "license": "CC BY-SA 4.0",
-   "ar": "16:9",
-   "focus": [
-    0.5,
-    0.55
-   ]
+   "ar": "16:9"
   },
   "sf90": {
-   "file": "Ferrari SF90 Stradale Mayfair.jpg",
-   "author": "Calreyn88",
-   "license": "CC BY 4.0",
-   "ar": "16:10"
-  },
-  "svj": {
-   "file": "Lamborghini Aventador SVJ 13.jpg",
-   "author": "Calreyn88",
-   "license": "CC BY-SA 4.0",
-   "ar": "16:10"
-  },
-  "p720s": {
-   "file": "McLaren 720S 20.jpg",
-   "author": "Calreyn88",
-   "license": "CC BY-SA 4.0",
-   "ar": "16:10"
-  },
-  "gt3rs": {
-   "file": "Porsche 992 GT3 RS - 2026.jpg",
-   "author": "Mustang Joe",
-   "license": "CC0",
+   "file": "Ferrari SF90 Stradale (2021) (52571198763).jpg",
+   "author": "Charles from Port Chester, New York",
+   "license": "CC BY 2.0",
    "ar": "16:10",
    "focus": [
     0.5,
-    0.55
+    0.6
    ]
   },
-  "huracan": {
-   "file": "Lamborghini Huracán Tecnica 1X7A7432.jpg",
-   "author": "Alexander-93",
+  "svj": {
+   "file": "Lamborghini Aventador SVJ NYIAS 2019.jpg",
+   "author": "Kevauto",
    "license": "CC BY-SA 4.0",
    "ar": "16:10",
    "focus": [
@@ -48,21 +26,47 @@
     0.5
    ]
   },
-  "pista": {
-   "file": "Ferrari 488 Pista Blue.jpg",
-   "author": "Calreyn88",
-   "license": "CC BY 4.0",
+  "p720s": {
+   "file": "McLaren 720S Spider Genf 2019 1Y7A5679.jpg",
+   "author": "Alexander Migl",
+   "license": "CC BY-SA 4.0",
+   "ar": "16:10",
+   "focus": [
+    0.5,
+    0.6
+   ]
+  },
+  "gt3rs": {
+   "file": "Black Porsche 992 GT3 RS in Los Gatos dllu.jpg",
+   "author": "Daniel Lu",
+   "license": "CC BY-SA 4.0",
    "ar": "16:10"
   },
-  "detail": {
-   "file": "McLaren 720S, IAA 2017, (1Y7A3406).jpg",
-   "author": "Matti Blume",
+  "huracan": {
+   "file": "Lamborghini Huracán Tecnica IMG 7298.jpg",
+   "author": "Alexander-93",
    "license": "CC BY-SA 4.0",
-   "ar": "16:9",
+   "ar": "16:10",
    "focus": [
-    0.6,
-    0.55
+    0.52,
+    0.5
    ]
+  },
+  "pista": {
+   "file": "Ferrari 488 Pista 2 Genf 2018.jpg",
+   "author": "Alexander Migl",
+   "license": "CC BY-SA 4.0",
+   "ar": "16:10",
+   "focus": [
+    0.5,
+    0.65
+   ]
+  },
+  "detail": {
+   "file": "McLaren 720S Spider Genf 2019 1Y7A5683.jpg",
+   "author": "Alexander Migl",
+   "license": "CC BY-SA 4.0",
+   "ar": "16:9"
   }
  },
  "shiosai": {
@@ -72,15 +76,29 @@
    "license": "CC BY-SA 4.0",
    "pos": "50% 64%"
   },
-  "nigiri": {
-   "file": "Sushi - BarMasa.jpg",
-   "author": "Studio Sarah Lou",
+  "spring": {
+   "file": "Seasonal Kaiseki (28404890552).jpg",
+   "author": "Nishimuraya Kinosaki Onsen",
    "license": "CC BY 2.0",
-   "ar": "4:5",
-   "focus": [
-    0.5,
-    0.55
-   ]
+   "pos": "50% 78%"
+  },
+  "summer": {
+   "file": "Seasonal Kaiseki (22310214134).jpg",
+   "author": "Nishimuraya Kinosaki Onsen",
+   "license": "CC BY 2.0",
+   "pos": "60% 78%"
+  },
+  "autumn": {
+   "file": "Seasonal Kaiseki (28478173756).jpg",
+   "author": "Nishimuraya Kinosaki Onsen",
+   "license": "CC BY 2.0",
+   "pos": "70% 50%"
+  },
+  "yellowtail": {
+   "file": "Hamachi Zuke - close-up - Shira Nui AUD4.50 each (4760494280).jpg",
+   "author": "Alpha from Melbourne, Australia",
+   "license": "CC BY-SA 2.0",
+   "pos": "35% 50%"
   },
   "sashimi": {
    "file": "Jisaku Kaiseki Ryori 03.jpg",
@@ -88,35 +106,21 @@
    "license": "CC BY-SA 3.0",
    "ar": "4:5"
   },
-  "kaiseki": {
-   "file": "Jisaku Kaiseki Ryori 06.jpg",
-   "author": "Chris 73",
-   "license": "CC BY-SA 3.0",
-   "ar": "4:5",
-   "focus": [
-    0.45,
-    0.6
-   ]
-  },
-  "tempura": {
-   "file": "Tempura 003.jpg",
-   "author": "Ocdp",
-   "license": "CC0",
+  "yakimono": {
+   "file": "Seasonal Kaiseki (28478174256).jpg",
+   "author": "Nishimuraya Kinosaki Onsen",
+   "license": "CC BY 2.0",
    "ar": "4:5",
    "focus": [
     0.62,
-    0.4
-   ]
-  },
-  "chirashi": {
-   "file": "Chirashi-zushi.jpg",
-   "author": "Arashiyama",
-   "license": "CC BY-SA 3.0",
-   "ar": "4:5",
-   "focus": [
-    0.45,
     0.5
    ]
+  },
+  "tekkadon": {
+   "file": "Tekkadon 001.jpg",
+   "author": "Ocdp",
+   "license": "CC0",
+   "ar": "4:5"
   },
   "wagashi": {
    "file": "Matcha chawan and wagashi at teahouse in Japanese garden.jpg",
@@ -177,19 +181,23 @@
    ]
   },
   "build": {
-   "file": "Fort Worth Japanese Garden October 2019 03 (Karesansui Dry Landscape Garden).jpg",
-   "author": "Michael Barera",
-   "license": "CC BY-SA 4.0",
-   "ar": "3:2"
-  },
-  "restore": {
-   "file": "Hōkoku-ji, Rock Garden (Zen garden) 001.jpg",
-   "author": "Naokijp",
-   "license": "CC BY-SA 4.0",
+   "file": "Zen-style garden at Meijer Gardens.jpg",
+   "author": "MSwierenga",
+   "license": "CC BY 4.0",
    "ar": "3:2",
    "focus": [
     0.5,
-    0.6
+    0.85
+   ]
+  },
+  "restore": {
+   "file": "Ryogen-in Daitokuji (Kita-Ku Kyoto) Kodatei hdsr S5 03.jpg",
+   "author": "Hyppolyte de Saint-Rambert",
+   "license": "CC BY 4.0",
+   "ar": "3:2",
+   "focus": [
+    0.5,
+    0.7
    ]
   },
   "keep": {
@@ -199,9 +207,9 @@
    "ar": "3:2"
   },
   "basin": {
-   "file": "Ginzanji (Osaka Tennoji-ku) Temple hdsr S5 03.jpg",
-   "author": "Hyppolyte de Saint-Rambert",
-   "license": "CC BY 4.0",
+   "file": "Ryoan-ji (2660327228).jpg",
+   "author": "KimonBerlin",
+   "license": "CC BY-SA 2.0",
    "ar": "4:3"
   },
   "ryoanji": {
@@ -229,9 +237,9 @@
  },
  "zenkai": {
   "touring": {
-   "file": "Flickr - wbaiv - Tamiya 1-12 Porsche 935 Martini ^ Rossi.jpg",
-   "author": "Bill Abbott",
-   "license": "CC BY-SA 2.0",
+   "file": "1969 Ford Mustang radio controlled car 1.jpg",
+   "author": "Sherwin",
+   "license": "CC BY-SA 4.0",
    "ar": "4:3"
   },
   "buggy": {
@@ -241,16 +249,18 @@
    "ar": "4:3"
   },
   "drift": {
-   "file": "RC Drift body Toyota Chaser JZX100 by Yakuzzza.JPG",
-   "author": "Shark21",
-   "license": "CC BY-SA 3.0",
-   "ar": "4:3"
+   "file": "RC Subaru Impreza.jpg",
+   "author": "Kallemax at English Wikipedia",
+   "license": "Public domain",
+   "ar": "4:3",
+   "width": 800
   },
   "bench": {
-   "file": "LRP-Offroad-Challenge Buggy 4WD.jpg",
-   "author": "Karsten Hartinger",
+   "file": "Carro off-road a combustao modelo buggy.jpg",
+   "author": "Nicolasnv",
    "license": "CC BY-SA 4.0",
-   "ar": "4:3"
+   "ar": "4:3",
+   "width": 1275
   },
   "track": {
    "file": "RC track at Brastad SK8, the new skatepark in Lysekil Municipality.jpg",
@@ -261,10 +271,14 @@
  },
  "hinoma": {
   "wheel": {
-   "file": "Pottery workshop at Odisha Crafts Museum 02.jpg",
-   "author": "Kritzolina",
-   "license": "CC BY-SA 4.0",
-   "ar": "3:2"
+   "file": "The Wheel (135616779).jpeg",
+   "author": "Stephanie Pakrul",
+   "license": "CC BY 3.0",
+   "ar": "3:2",
+   "focus": [
+    0.5,
+    0.45
+   ]
   },
   "drying": {
    "file": "Onta Pottery drying in the sun.jpg",
@@ -275,14 +289,10 @@
  },
  "nortiq": {
   "porto": {
-   "file": "Rabelo boats and Ribeira seen from Cais de Gaia, 20250605 1623 9879.jpg",
-   "author": "Jakub Hałun",
-   "license": "CC BY 4.0",
-   "ar": "2:1",
-   "focus": [
-    0.5,
-    0.55
-   ]
+   "file": "Puente de Don Luis I, Oporto, Portugal, 2019-06-02, DD 29-31 HDR.jpg",
+   "author": "Diego Delso",
+   "license": "CC BY-SA 4.0",
+   "ar": "2:1"
   }
  }
 }
