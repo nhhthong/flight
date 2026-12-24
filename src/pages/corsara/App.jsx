@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { Reveal, RiseText, Counter, SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import PHOTOS from '../../shared/photos/corsara.json'
 
@@ -25,7 +25,7 @@ function Mark() {
 
 function Nav() {
   const [open, setOpen] = useState(false)
-  const links = [['#stock', 'Stock'], ['#inspection', 'Inspection'], ['#finance', 'Finance'], ['#visit', 'Visit']]
+  const links = [['#stock', 'Stock'], ['#compare', 'Compare'], ['#inspection', 'Inspection'], ['#finance', 'Finance'], ['#visit', 'Visit']]
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-night/85 backdrop-blur-md">
       <div className="wrap flex h-16 items-center justify-between">
@@ -110,52 +110,210 @@ function Spec({ k, v, unit }) {
   )
 }
 
-function Stock({ onPick }) {
-  const [make, setMake] = useState('All')
-  const makes = useMemo(() => ['All', ...new Set(CARS.map((c) => c.make))], [])
-  const list = CARS.filter((c) => make === 'All' || c.make === make)
+/** One car as a block of its own: the layout for phones, and for anyone who asked for less motion. */
+function CarBlock({ c, i, onPick }) {
   return (
-    <section id="stock" className="py-[clamp(4.5rem,10vw,9rem)]">
-      <div className="wrap flex flex-wrap items-end justify-between gap-6">
-        <Reveal>
-          <h2 className="h text-[clamp(2.2rem,6vw,5.4rem)]">In stock now</h2>
-        </Reveal>
-        <div role="group" aria-label="Filter by maker" className="flex flex-wrap gap-1.5">
-          {makes.map((m) => (
-            <button key={m} type="button" aria-pressed={make === m} onClick={() => setMake(m)} className={`min-h-[44px] px-4 text-[15px] font-semibold transition-colors ${make === m ? 'bg-bone text-night' : 'text-bone-2 shadow-[inset_0_0_0_1.5px_var(--color-rule)] hover:bg-night-3'}`}>
-              {m}
-            </button>
-          ))}
-        </div>
+    <li className="car wrap grid gap-7">
+      <Reveal>
+        <Photo manifest={PHOTOS} name={c.id} alt={`${c.make} ${c.model}`} sizes="92vw" className="car-photo aspect-[16/10]" />
+      </Reveal>
+      <Reveal delay={0.08}>
+        <CarFacts c={c} i={i} onPick={onPick} />
+      </Reveal>
+    </li>
+  )
+}
+
+function CarFacts({ c, i, onPick }) {
+  return (
+    <>
+      <p className="label">
+        {String(i + 1).padStart(2, '0')} / {c.make} / {c.year} / {c.km.toLocaleString('en-US')} km
+      </p>
+      <h3 className="h mt-3 text-[clamp(2rem,4.6vw,5rem)]">{c.model}</h3>
+      <p className="mt-4 max-w-[38ch] text-bone-2">{c.note}</p>
+      <dl className="mt-7 grid max-w-[34rem] grid-cols-3 gap-x-5">
+        <Spec k="Power" v={c.ps} unit="PS" />
+        <Spec k="0 to 100" v={c.sprint} unit="s" />
+        <Spec k="Top speed" v={c.top} unit="km/h" />
+      </dl>
+      <p className="mt-4 text-[0.95rem] text-bone-2">{c.engine}</p>
+      <div className="mt-7 flex max-w-[34rem] flex-wrap items-center justify-between gap-4">
+        <p className="num text-[1.9rem] leading-none">{eur(c.price)}</p>
+        <a href="#enquire" onClick={() => onPick(c.id)} className="btn">
+          Enquire about this car
+        </a>
       </div>
-      <ol className="mt-[clamp(2.5rem,5vw,4.5rem)] grid gap-[clamp(4rem,8vw,7.5rem)]">
-        {list.map((c, i) => (
-          <li key={c.id} className="car wrap grid gap-x-[clamp(1.5rem,4vw,4.5rem)] gap-y-7 md:grid-cols-12 md:items-center">
-            <Reveal className={`md:col-span-7 ${i % 2 ? 'md:order-2' : ''}`}>
-              <Photo manifest={PHOTOS} name={c.id} alt={`${c.make} ${c.model}`} sizes="(min-width: 768px) 56vw, 92vw" className="car-photo aspect-[16/10]" />
-            </Reveal>
-            <Reveal delay={0.08} className="md:col-span-5">
-              <p className="label">
-                {String(i + 1).padStart(2, '0')} / {c.make} / {c.year} / {c.km.toLocaleString('en-US')} km
-              </p>
-              <h3 className="h mt-3 text-[clamp(2rem,4.2vw,3.7rem)]">{c.model}</h3>
-              <p className="mt-4 max-w-[42ch] text-bone-2">{c.note}</p>
-              <dl className="mt-7 grid grid-cols-3 gap-x-5">
-                <Spec k="Power" v={c.ps} unit="PS" />
-                <Spec k="0 to 100" v={c.sprint} unit="s" />
-                <Spec k="Top speed" v={c.top} unit="km/h" />
-              </dl>
-              <p className="mt-4 text-[0.95rem] text-muted">{c.engine}</p>
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-5">
-                <p className="num text-[1.9rem] leading-none">{eur(c.price)}</p>
-                <a href="#enquire" onClick={() => onPick(c.id)} className="btn">
-                  Enquire about this car
-                </a>
-              </div>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
+    </>
+  )
+}
+
+/** A bay of the showroom. The photo drifts against the wall as the bay slides past. */
+function Bay({ c, i, pos, onPick, onFocus }) {
+  const x = useTransform(pos, [i - 1, i + 1], ['-9%', '9%'])
+  const facts = useTransform(pos, [i - 0.6, i - 0.12, i + 0.12, i + 0.6], [0, 1, 1, 0])
+  return (
+    <li className="bay relative h-full w-screen shrink-0 overflow-hidden" onFocus={onFocus}>
+      <motion.div className="absolute inset-y-0 left-[24%] right-[-10%]" style={{ x }}>
+        <Photo manifest={PHOTOS} name={c.id} alt={`${c.make} ${c.model}`} sizes="90vw" className="h-full" />
+      </motion.div>
+      <div className="bay-shade absolute inset-0" aria-hidden="true" />
+      <motion.div className="wrap relative flex h-full flex-col justify-center pb-24 pt-20" style={{ opacity: facts }}>
+        <div>
+          <CarFacts c={c} i={i} onPick={onPick} />
+        </div>
+      </motion.div>
+    </li>
+  )
+}
+
+/** The stock as a room walked through sideways: scrolling down moves along the wall. */
+function Showroom({ onPick }) {
+  const ref = useRef(null)
+  const last = CARS.length - 1
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const eased = useSpring(scrollYProgress, { stiffness: 220, damping: 40, mass: 0.4 })
+  const pos = useTransform(eased, (p) => p * last)
+  const x = useTransform(pos, (p) => `${-p * 100}vw`)
+  const [now, setNow] = useState(0)
+  useMotionValueEvent(pos, 'change', (p) => setNow(Math.round(p)))
+  const goTo = (i, behavior = 'smooth') => {
+    const el = ref.current
+    const top = el.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: top + (i / last) * (el.offsetHeight - window.innerHeight), behavior })
+  }
+  return (
+    <div ref={ref} style={{ height: `${CARS.length * 90}vh` }}>
+      <div className="sticky top-0 h-screen overflow-hidden">
+        <motion.ol className="flex h-full" style={{ x }}>
+          {CARS.map((c, i) => (
+            <Bay key={c.id} c={c} i={i} pos={pos} onPick={onPick} onFocus={(e) => e.target.matches(':focus-visible') && goTo(i, 'instant')} />
+          ))}
+        </motion.ol>
+        <nav aria-label="Cars in the showroom" className="wrap absolute inset-x-0 bottom-6">
+          <div className="grid grid-cols-6 gap-3 pl-[8.5rem] xl:pl-0">
+            {CARS.map((c, i) => (
+              <button key={c.id} type="button" onClick={() => goTo(i)} aria-current={i === now ? 'true' : undefined} className={`border-t-2 pb-2 pt-3 text-left text-[0.85rem] font-semibold transition-colors ${i === now ? 'border-flare text-bone' : 'border-bone/25 text-bone/60 hover:text-bone'}`}>
+                {c.model}
+              </button>
+            ))}
+          </div>
+        </nav>
+      </div>
+    </div>
+  )
+}
+
+function useWide() {
+  const q = '(min-width: 1024px) and (min-height: 640px)'
+  const [wide, setWide] = useState(() => matchMedia(q).matches)
+  useEffect(() => {
+    const m = matchMedia(q)
+    const on = () => setWide(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return wide
+}
+
+function Stock({ onPick }) {
+  const wide = useWide()
+  const reduce = useReducedMotion()
+  return (
+    <section id="stock" className="pt-[clamp(4.5rem,10vw,9rem)]">
+      <div className="wrap mb-[clamp(2.5rem,5vw,4.5rem)] flex flex-wrap items-end justify-between gap-6">
+        <Reveal>
+          <h2 className="h text-[clamp(2.2rem,8vw,8rem)]">In stock now</h2>
+        </Reveal>
+        <p className="max-w-[32ch] text-bone-2">Six cars, one room. {wide && !reduce ? 'Keep scrolling to walk along the wall.' : ''}</p>
+      </div>
+      {wide && !reduce ? (
+        <Showroom onPick={onPick} />
+      ) : (
+        <ol className="grid gap-[clamp(4rem,8vw,7.5rem)]">
+          {CARS.map((c, i) => (
+            <CarBlock key={c.id} c={c} i={i} onPick={onPick} />
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+}
+
+/* ---------------------------------------------------------------- compare */
+
+// `best` says which end wins; bars are drawn against the best of the six, so a full bar is the best in the room.
+const ROWS = [
+  { k: 'ps', l: 'Power', best: 'high', f: (v) => `${v} PS` },
+  { k: 'sprint', l: '0 to 100 km/h', best: 'low', f: (v) => `${v} s` },
+  { k: 'top', l: 'Top speed', best: 'high', f: (v) => `${v} km/h` },
+  { k: 'km', l: 'On the clock', best: 'low', f: (v) => `${v.toLocaleString('en-US')} km` },
+  { k: 'price', l: 'Price', best: 'low', f: eur },
+]
+
+function Side({ id, other, onChange, label }) {
+  const c = CARS.find((x) => x.id === id)
+  return (
+    <div className="relative aspect-[4/3] overflow-hidden md:aspect-[16/10]">
+      <AnimatePresence initial={false}>
+        <motion.div key={id} className="absolute inset-0" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
+          <Photo manifest={PHOTOS} name={id} alt={`${c.make} ${c.model}`} sizes="50vw" className="h-full" />
+        </motion.div>
+      </AnimatePresence>
+      <div className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" aria-hidden="true" />
+      <label className="absolute inset-x-0 bottom-0 grid p-[clamp(0.9rem,2.5vw,2.25rem)]">
+        <span className="sr-only">{label}</span>
+        <select className="h pick text-[clamp(1.05rem,3vw,2.9rem)]" value={id} onChange={(e) => onChange(e.target.value)}>
+          {CARS.map((x) => (
+            <option key={x.id} value={x.id} disabled={x.id === other}>
+              {x.model}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )
+}
+
+function Compare() {
+  const [a, setA] = useState('sf90')
+  const [b, setB] = useState('svj')
+  const A = CARS.find((c) => c.id === a)
+  const B = CARS.find((c) => c.id === b)
+  const share = (r, v) => {
+    const all = CARS.map((c) => c[r.k])
+    return r.best === 'high' ? v / Math.max(...all) : Math.min(...all) / v
+  }
+  return (
+    <section id="compare" className="py-[clamp(4.5rem,10vw,9rem)]" aria-labelledby="compare-h">
+      <div className="wrap">
+        <Reveal>
+          <h2 id="compare-h" className="h text-[clamp(2.2rem,8vw,8rem)]">Head to head</h2>
+        </Reveal>
+      </div>
+      <div className="mt-[clamp(2rem,4vw,3.5rem)] grid grid-cols-2 gap-1">
+        <Side id={a} other={b} onChange={setA} label="Left car" />
+        <Side id={b} other={a} onChange={setB} label="Right car" />
+      </div>
+      <dl className="wrap mt-8" aria-live="polite">
+        {ROWS.map((r) => {
+          const [va, vb] = [A[r.k], B[r.k]]
+          const win = va === vb ? 0 : (r.best === 'high') === va > vb ? -1 : 1
+          return (
+            <div key={r.k} className="grid grid-cols-2 gap-x-1 border-t border-rule py-5 first:border-t-0">
+              <dt className="label col-span-2 mb-3 text-center">{r.l}</dt>
+              {[[va, -1], [vb, 1]].map(([v, side]) => (
+                <dd key={side} className={`grid gap-2.5 ${side < 0 ? 'pr-3 text-right' : 'pl-3'}`}>
+                  <span className={`num text-[clamp(1.2rem,2.8vw,2.4rem)] leading-none ${win === side ? 'text-flare' : ''}`}>{r.f(v)}</span>
+                  <span className={`flex h-1.5 bg-night-3 ${side < 0 ? 'justify-end' : ''}`} aria-hidden="true">
+                    <span className={`h-full transition-[width] duration-700 ease-out ${win === side ? 'bg-flare' : 'bg-bone-2'}`} style={{ width: `${share(r, v) * 100}%` }} />
+                  </span>
+                </dd>
+              ))}
+            </div>
+          )
+        })}
+      </dl>
     </section>
   )
 }
@@ -361,6 +519,7 @@ export default function App() {
       <main id="top">
         <Hero />
         <Stock onPick={setPick} />
+        <Compare />
         <Inspection />
         <Finance pick={pick} onPick={setPick} />
         <Visit pick={pick} onPick={setPick} />

@@ -72,7 +72,7 @@ Die-cut stickers you can drag, a playable round of the studio's game, and a crew
 
 ### Corsara: supercars
 
-Full-bleed photographs and wide type on black. A stock list you can filter by maker, the makers' published figures for each model, and a loan calculator that reprices as you move the sliders.
+Full-bleed photographs and wide type on black. A showroom you walk through sideways as you scroll, a head-to-head that sets any two cars against each other on the makers' published figures, and a loan calculator that reprices as you move the sliders. Phones get the stock as a plain list.
 
 <p>
   <img src="docs/screenshots/corsara-hero.jpg" alt="Corsara hero" width="49%" />

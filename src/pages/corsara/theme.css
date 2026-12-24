@@ -110,3 +110,23 @@ input[type='range'] {
 .car:hover .car-photo img {
   transform: scale(1.035);
 }
+/* showroom: the wall falls into shadow where the text stands and along the floor */
+.bay-shade {
+  background:
+    linear-gradient(to right, var(--color-night) 26%, color-mix(in oklab, var(--color-night) 78%, transparent) 42%, transparent 66%),
+    linear-gradient(to top, var(--color-night), transparent 26%),
+    linear-gradient(to left, var(--color-night), transparent 14%);
+}
+.pick {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='M1 1l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 0.2em center / 0.6em;
+  padding: 0.2em 1.1em 0.2em 0;
+  color: var(--color-bone);
+  cursor: pointer;
+}
+.pick option {
+  color: #111;
+  font-size: 1rem;
+}
