@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Reveal, SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import PHOTOS from '../../shared/photos/shiosai.json'
+import Drift from './drift.jsx'
 
 function Mark({ className = '' }) {
   return (
@@ -91,44 +92,55 @@ const SEASONS = [
   { id: 'winter', en: 'Winter', ja: '冬', fish: 'Yellowtail, cod milt, sweet shrimp', line: 'Cold water makes fat fish. Winter yellowtail from Himi is the reason some guests book a year ahead.', photo: 'yellowtail', alt: 'Two pieces of yellowtail nigiri, the front one seared' },
 ]
 
+// The page opens on the season it is in Kanazawa today.
+const thisSeason = () => ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][new Date().getMonth()]
+
+const EASE = [0.22, 1, 0.36, 1]
+
 function Season() {
-  const [id, setId] = useState('autumn')
+  const [id, setId] = useState(thisSeason)
   const s = SEASONS.find((x) => x.id === id)
   const reduce = useReducedMotion()
+  const onKey = (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+    if (!step) return
+    const next = SEASONS[(SEASONS.indexOf(s) + step + SEASONS.length) % SEASONS.length]
+    setId(next.id)
+    document.getElementById(`season-${next.id}`)?.focus()
+  }
   return (
-    <section id="season" className="wrap py-[clamp(5rem,11vw,10rem)]">
-      <div className="grid gap-10 md:grid-cols-12 md:items-center">
-        <div className="md:col-span-5">
-          <Reveal>
-            <p className="small">What the sea gives</p>
-            <h2 className="h mt-3 text-[clamp(2.4rem,5.6vw,4.8rem)]">
-              The menu follows <em>the water</em>
-            </h2>
-          </Reveal>
-          <div role="tablist" aria-label="Season" className="mt-9 flex border-b border-rule">
-            {SEASONS.map((x) => (
-              <button key={x.id} type="button" role="tab" aria-selected={x.id === id} onClick={() => setId(x.id)} className={`relative -mb-px flex min-h-[56px] flex-1 flex-col items-center justify-center border-b-2 pb-2 transition-colors ${x.id === id ? 'border-shu text-washi' : 'border-transparent text-muted hover:text-washi'}`}>
-                <span className="jp text-[1.3rem] leading-none" lang="ja" aria-hidden="true">
-                  {x.ja}
-                </span>
-                <span className="mt-1 text-[0.8rem]">{x.en}</span>
-              </button>
-            ))}
-          </div>
-          <div role="tabpanel" aria-live="polite" className="mt-7 min-h-[11.5rem]">
-            <p className="h text-[1.7rem] leading-[1.2] text-gold">{s.fish}</p>
-            <p className="mt-4 max-w-[42ch] text-washi-2">{s.line}</p>
-          </div>
+    <section id="season" className="season relative flex min-h-[100svh] flex-col justify-end overflow-hidden" data-season={id} aria-labelledby="season-h">
+      <AnimatePresence initial={false}>
+        <motion.div key={id} className="absolute inset-0" initial={reduce ? false : { opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.1, ease: EASE }}>
+          <Photo manifest={PHOTOS} name={s.photo} alt={s.alt} sizes="(min-aspect-ratio: 5/4) 100vw, 125vh" className="h-full" />
+        </motion.div>
+      </AnimatePresence>
+      <div className="season-shade absolute inset-0" aria-hidden="true" />
+      {!reduce && <Drift season={id} />}
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.p key={id} className="jp pointer-events-none absolute right-[var(--gutter)] top-[calc(68px+4svh)] text-[clamp(6rem,19vw,19rem)] leading-none text-washi" initial={reduce ? false : { opacity: 0, y: 40 }} animate={{ opacity: 0.9, y: 0 }} exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.8, ease: EASE }} lang="ja" aria-hidden="true">
+          {s.ja}
+        </motion.p>
+      </AnimatePresence>
+      <div className="wrap relative pb-[clamp(1.5rem,4vw,3rem)] pt-[46svh] md:pt-40">
+        <Reveal>
+          <h2 id="season-h" className="h max-w-[9ch] text-[clamp(2.8rem,8vw,7.5rem)]">
+            The menu follows <em>the water</em>
+          </h2>
+        </Reveal>
+        <div role="tabpanel" aria-live="polite" className="mt-8 grid min-h-[9.5rem] content-start gap-3">
+          <p className="h max-w-[24ch] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.15] text-[var(--tint)] transition-colors duration-700">{s.fish}</p>
+          <p className="max-w-[44ch] text-washi/90">{s.line}</p>
         </div>
-        <div className="relative aspect-[4/5] overflow-hidden md:col-span-6 md:col-start-7">
-          <AnimatePresence initial={false}>
-            <motion.div key={s.id} className="absolute inset-0" initial={reduce ? false : { opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
-              <Photo manifest={PHOTOS} name={s.photo} alt={s.alt} sizes="(min-width: 768px) 46vw, 92vw" className="h-full" />
-            </motion.div>
-          </AnimatePresence>
-          <p className="tate absolute right-4 top-4 text-[2.6rem] leading-none text-washi drop-shadow-[0_2px_12px_rgb(0_0_0/0.6)]" lang="ja" aria-hidden="true">
-            {s.ja}
-          </p>
+        <div role="tablist" aria-label="Season" onKeyDown={onKey} className="mt-6 grid grid-cols-4 gap-2 md:gap-4">
+          {SEASONS.map((x) => (
+            <button key={x.id} id={`season-${x.id}`} type="button" role="tab" aria-selected={x.id === id} tabIndex={x.id === id ? 0 : -1} onClick={() => setId(x.id)} className={`flex min-h-[60px] items-center gap-3 border-t-2 pt-2 text-left transition-colors duration-500 ${x.id === id ? 'border-[var(--tint)] text-washi' : 'border-washi/25 text-washi/65 hover:text-washi'}`}>
+              <span className="jp text-[1.5rem] leading-none" lang="ja" aria-hidden="true">
+                {x.ja}
+              </span>
+              <span className="text-[0.95rem] max-sm:sr-only">{x.en}</span>
+            </button>
+          ))}
         </div>
       </div>
     </section>
@@ -241,7 +253,7 @@ function Plates() {
       <ul ref={ref} className="strip mt-10" tabIndex={0} aria-label="Dishes, scroll sideways">
         {PLATES.map(([name, cap, alt], i) => (
           <li key={name} className="w-[min(78vw,440px)]">
-            <Photo manifest={PHOTOS} name={name} alt={alt} sizes="(min-width: 600px) 440px, 78vw" className={i % 2 ? 'aspect-[4/5]' : 'aspect-[4/5] md:mt-12'} />
+            <Photo manifest={PHOTOS} name={name} alt={alt} sizes="(min-width: 600px) 660px, 118vw" className={i % 2 ? 'aspect-[4/5]' : 'aspect-[4/5] md:mt-12'} />
             <p className="h mt-4 text-[1.35rem]">{cap}</p>
           </li>
         ))}

@@ -81,7 +81,7 @@ Full-bleed photographs and wide type on black. A showroom you walk through sidew
 
 ### Shiosai: Japanese restaurant
 
-An eight-seat counter in Kanazawa. A menu that changes with the season you pick, vertical Japanese script, a sideways strip of dishes, and a booking form where you choose seats at the counter.
+An eight-seat counter in Kanazawa. A full-screen season section that opens on today's season, with blossom, fireflies, maple leaves or snow in the air, vertical Japanese script, a sideways strip of dishes, and a booking form where you choose seats at the counter.
 
 <p>
   <img src="docs/screenshots/shiosai-hero.jpg" alt="Shiosai hero" width="49%" />
