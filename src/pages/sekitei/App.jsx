@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { Reveal, RiseText, SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import PHOTOS from '../../shared/photos/sekitei.json'
 import { createSand } from './sand.js'
+import { Stage } from '../../shared/stage.jsx'
+
+const GardenScene = lazy(() => import('./garden.jsx'))
 
 function Mark({ className = '' }) {
   return (
@@ -312,9 +315,10 @@ function Estimate({ setBrief }) {
             <h2 className="h mt-3 text-[clamp(2.2rem,5vw,4.4rem)]">What a garden costs</h2>
             <p className="mt-5 max-w-[40ch] text-stone-2">Most of the cost is stone and the days it takes to set it. Size the garden here for a first figure; a visit turns it into a fixed quote.</p>
           </Reveal>
-          <Reveal delay={0.1}>
-            <Photo manifest={PHOTOS} name="basin" alt="A round stone water basin under a bamboo spout, among wet pebbles" sizes="(min-width: 768px) 38vw, 92vw" className="mt-9 aspect-[4/3]" />
-          </Reveal>
+          <Stage className="mt-8 aspect-[5/4] w-full" label={`A model of the garden: ${area} square metres, ${stones} stones${moss ? ', moss round the main ones' : ''}`}>
+            {(live) => <GardenScene live={live} area={area} stones={stones} moss={moss} site={site} />}
+          </Stage>
+          <p className="mono">The model follows the sliders. Not to be built from.</p>
         </div>
         <div className="md:col-span-6 md:col-start-7">
           <fieldset>

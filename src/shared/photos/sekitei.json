@@ -134,26 +134,6 @@
   "license": "CC BY 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ryoan-ji%2C_Hojo_Teien_%28Rock_Garden%29_-2_%28April_2016%29_-_panoramio.jpg"
  },
- "basin": {
-  "dir": "sekitei",
-  "w": 1600,
-  "h": 1200,
-  "widths": [
-   480,
-   800,
-   1200,
-   1600
-  ],
-  "webp": [
-   800,
-   1600
-  ],
-  "color": "#35362b",
-  "title": "Ryoan-ji (2660327228)",
-  "author": "KimonBerlin",
-  "license": "CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Ryoan-ji_%282660327228%29.jpg"
- },
  "ryoanji": {
   "dir": "sekitei",
   "w": 1600,
