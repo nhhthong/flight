@@ -103,6 +103,6 @@ input[type='range'] {
   accent-color: var(--color-moss-deep);
 }
 .rake {
-  touch-action: none;
+  touch-action: pan-y;
   cursor: crosshair;
 }

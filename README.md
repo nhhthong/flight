@@ -90,7 +90,7 @@ An eight-seat counter in Kanazawa. A full-screen season section that opens on to
 
 ### Sekitei: karesansui gardens
 
-Dry stone gardens, designed, built and kept. Stone, gravel and a lot of empty space, a patch of gravel you can rake with the pointer, and an estimator that sizes a garden.
+Dry stone gardens, designed, built and kept. The first screen is a bed of gravel lit from the side by a WebGL shader: drag to rake it, double-click for a ring. Below it, stone, a lot of empty space, and an estimator that sizes a garden.
 
 <p>
   <img src="docs/screenshots/sekitei-hero.jpg" alt="Sekitei hero" width="49%" />
