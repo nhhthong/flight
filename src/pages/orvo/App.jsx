@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 'motion/react'
-import { SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
+import { MobileMenu, SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
 
 const COLOURS = [
   { id: 'basalt', name: 'Basalt', a: '#3b3f47', b: '#191b1f', edge: '#4a4e57', line: 'Bead-blasted glass that hides fingerprints.' },
@@ -97,16 +97,20 @@ function Nav() {
     <header className="fixed inset-x-0 top-0 z-50 bg-paper/90">
       <div className="wrap flex h-16 items-center justify-between">
         <Logo />
+  const links = [['#camera', 'Camera'], ['#battery', 'Battery'], ['#colours', 'Colours'], ['#compare', 'Compare'], ['#makers', 'Makers']]
         <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] font-medium text-ink-2 md:flex">
-          {[['#camera', 'Camera'], ['#battery', 'Battery'], ['#colours', 'Colours'], ['#compare', 'Compare'], ['#makers', 'Makers']].map(([h, l]) => (
+          {links.map(([h, l]) => (
             <a key={h} href={h} className="underline-offset-[6px] decoration-azure hover:underline">
               {l}
             </a>
           ))}
         </nav>
-        <a href="#order" className="btn !min-h-[42px] !px-4 text-[15px]">
-          Pre-order the N9
-        </a>
+        <div className="flex items-center gap-2">
+          <a href="#order" className="btn !min-h-[42px] !px-4 text-[15px] whitespace-nowrap">
+            Pre-order<span className="max-sm:hidden">&nbsp;the N9</span>
+          </a>
+          <MobileMenu links={links} panelClassName="border-rule bg-paper" linkClassName="h" />
+        </div>
       </div>
     </header>
   )

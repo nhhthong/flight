@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
+import { MobileMenu, SiteSwitcher, useMockForm } from '../../shared/ui.jsx'
 
 const FILL = {
   pink: 'bg-pink text-white',
@@ -25,20 +25,24 @@ function Wordmark() {
 }
 
 function Nav() {
+  const links = [['#games', 'Games'], ['#play', 'Play a round'], ['#crew', 'Crew'], ['#jobs', 'Jobs']]
   return (
     <header className="sticky top-0 z-50 bg-paper">
       <div className="wrap flex h-[72px] items-center justify-between gap-4">
         <Wordmark />
         <nav aria-label="Main" className="hidden items-center gap-7 text-[1rem] font-bold md:flex">
-          {[['#games', 'Games'], ['#play', 'Play a round'], ['#crew', 'Crew'], ['#jobs', 'Jobs']].map(([h, l]) => (
+          {links.map(([h, l]) => (
             <a key={h} href={h} className="lnk">
               {l}
             </a>
           ))}
         </nav>
-        <a href="#write" className="btn !h-11 !px-5 text-[0.95rem]">
-          Write to the studio
-        </a>
+        <div className="flex items-center gap-2">
+          <a href="#write" className="btn !h-11 !px-5 text-[0.95rem] whitespace-nowrap">
+            Write<span className="max-sm:hidden">&nbsp;to the studio</span>
+          </a>
+          <MobileMenu links={links} panelClassName="border-ink bg-paper" linkClassName="h" />
+        </div>
       </div>
     </header>
   )

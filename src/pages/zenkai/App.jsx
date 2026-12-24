@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Reveal, SiteSwitcher, useMockForm, Marquee, Photo, PhotoCredits } from '../../shared/ui.jsx'
+import { Reveal, MobileMenu, SiteSwitcher, useMockForm, Marquee, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import { MODELS } from './models.js'
 import PHOTOS from '../../shared/photos/zenkai.json'
 
@@ -20,20 +20,24 @@ function Mark() {
 }
 
 function Nav() {
+  const links = [['#drive', 'Drive'], ['#cars', 'Cars'], ['#inside', 'Inside'], ['#yard', 'Track days']]
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-rule bg-paper/92 backdrop-blur-md">
       <div className="wrap flex h-16 items-center justify-between">
         <Mark />
         <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] font-bold md:flex">
-          {[['#drive', 'Drive'], ['#cars', 'Cars'], ['#inside', 'Inside'], ['#yard', 'Track days']].map(([h, l]) => (
+          {links.map(([h, l]) => (
             <a key={h} href={h} className="decoration-hot decoration-[3px] underline-offset-[6px] hover:underline">
               {l}
             </a>
           ))}
         </nav>
-        <a href="#order" className="btn !min-h-[42px] !px-4 text-[15px]">
-          Order a car
-        </a>
+        <div className="flex items-center gap-2">
+          <a href="#order" className="btn !min-h-[42px] !px-4 text-[15px] whitespace-nowrap">
+            Order a car
+          </a>
+          <MobileMenu links={links} panelClassName="border-rule bg-paper" linkClassName="h" />
+        </div>
       </div>
     </header>
   )
@@ -401,7 +405,7 @@ export default function App() {
         <Order model={model} setModel={setModel} />
       </main>
       <Footer />
-      <SiteSwitcher current="zenkai" />
+      <SiteSwitcher current="zenkai" phoneLeft />
     </>
   )
 }

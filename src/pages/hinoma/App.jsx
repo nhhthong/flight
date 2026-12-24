@@ -1,6 +1,6 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import { useScroll, useMotionValueEvent } from 'motion/react'
-import { SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
+import { MobileMenu, SiteSwitcher, useMockForm, Photo, PhotoCredits } from '../../shared/ui.jsx'
 import PHOTOS from '../../shared/photos/hinoma.json'
 import { GLAZES } from './glazes.js'
 
@@ -81,6 +81,13 @@ function Nav({ setLang }) {
           <a href="#reserve" className="btn !min-h-[42px] whitespace-nowrap !px-4 text-[15px] max-sm:!hidden">
             {t({ en: 'Reserve a piece', ja: '器を予約する' })}
           </a>
+          <MobileMenu
+            links={[...links, ['#reserve', { en: 'Reserve a piece', ja: '器を予約する' }]].map(([h, l]) => [h, t(l)])}
+            label={t({ en: 'Menu', ja: 'メニュー' })}
+            className="lg:hidden"
+            panelClassName="border-ink/15 bg-paper"
+            linkClassName="s"
+          />
         </div>
       </div>
     </header>
