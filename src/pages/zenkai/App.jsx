@@ -66,10 +66,14 @@ const Arrow = ({ r = 0 }) => (
   </svg>
 )
 
+const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`
+
 function Drive({ model, setModel }) {
   const input = useRef({ up: false, down: false, left: false, right: false, brake: false })
   const [active, setActive] = useState(false)
-  const [tele, setTele] = useState({ speed: 0, score: 0 })
+  const [tele, setTele] = useState({ speed: 0, score: 0, lap: 0, laps: 0 })
+  const [laps, setLaps] = useState({ last: null, best: null })
+  const onLap = useCallback((t) => setLaps((l) => ({ last: t, best: l.best === null ? t : Math.min(l.best, t) })), [])
   const [resetKey, setResetKey] = useState(0)
   const [, force] = useState(0)
   const bump = useCallback(() => force((n) => n + 1), [])
@@ -110,30 +114,28 @@ function Drive({ model, setModel }) {
   const m = MODELS.find((x) => x.id === model)
   return (
     <section id="drive" className="pt-16">
-      <div ref={box} className="relative h-[calc(100svh-4rem)] min-h-[560px] overflow-hidden bg-[#cfd6dc]">
+      <div ref={box} className="relative h-[calc(100svh-4rem)] min-h-[560px] overflow-hidden bg-[#f3e6d6]">
         <Suspense fallback={<div className="absolute inset-0 grid place-items-center mono text-ink-2">Rolling the car out…</div>}>
-          <Yard model={m} input={input} active={active} resetKey={resetKey} onTelemetry={setTele} className="absolute inset-0" label={`A ${m.name} radio-controlled car on a tarmac yard with cones`} />
+          <Yard model={m} input={input} active={active} resetKey={resetKey} onTelemetry={setTele} onLap={onLap} className="absolute inset-0" label={`A ${m.name} radio-controlled car on a tarmac yard with cones, in low evening sun`} />
         </Suspense>
 
         {/* headline, until you take the wheel */}
-        <div className={`pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-paper/95 via-paper/70 to-transparent pb-24 pt-20 transition-opacity duration-300 md:pt-12 ${active ? 'opacity-0' : ''}`}>
+        <div className={`pointer-events-none absolute inset-x-0 top-0 pt-24 transition-opacity duration-300 md:pt-12 ${active ? 'opacity-0' : ''}`}>
           <div className="wrap">
-            <h1 className="h max-w-[13ch] text-[clamp(2.7rem,7.4vw,6.6rem)]">Drive it before you buy it</h1>
+            <h1 className="h max-w-[13ch] text-[clamp(2.8rem,8.4vw,8.4rem)]">Drive it before you buy it</h1>
             <p className="mt-4 max-w-[40ch] text-[1.1rem] font-medium text-ink-2">Zenkai builds radio-controlled cars in Hamamatsu. This is the {m.name}, on our yard, with its real gearing and grip. Take it for a lap.</p>
           </div>
         </div>
 
         {/* readout */}
-        <div className="absolute left-[var(--gutter)] top-5 flex gap-2 transition-opacity duration-300" style={{ opacity: active ? 1 : 0 }} aria-live="off">
-          <p className="rounded-xl bg-ink/80 px-3.5 py-2 text-paper backdrop-blur">
-            <span className="block text-[1.7rem] font-black leading-none tabular-nums">{Math.round(tele.speed)}</span>
-            <span className="mono text-[0.68rem] opacity-70">km/h</span>
-          </p>
-          <p className="rounded-xl bg-ink/80 px-3.5 py-2 text-paper backdrop-blur">
-            <span className="block text-[1.7rem] font-black leading-none tabular-nums text-cell">{tele.score}</span>
-            <span className="mono text-[0.68rem] opacity-70">cells</span>
-          </p>
-        </div>
+        <dl className="absolute left-[var(--gutter)] top-5 flex gap-px overflow-hidden rounded-2xl text-paper transition-opacity duration-300 max-sm:top-20" style={{ opacity: active ? 1 : 0 }} aria-live="off">
+          {[['km/h', Math.round(tele.speed), 'min-w-[5.5rem] text-hot'], ['this lap', clock(tele.lap), 'min-w-[7rem]'], ['best', laps.best === null ? '–' : clock(laps.best), 'min-w-[7rem]'], ['cells', tele.score, 'min-w-[4rem] max-sm:hidden']].map(([l, v, c]) => (
+            <div key={l} className="flex flex-col-reverse bg-ink/85 px-4 py-2.5 backdrop-blur">
+              <dt className="mono text-[0.68rem] opacity-70">{l}</dt>
+              <dd className={`text-[1.7rem] font-black leading-none tabular-nums ${c}`}>{v}</dd>
+            </div>
+          ))}
+        </dl>
 
         {/* model picker */}
         <div className="absolute right-[var(--gutter)] top-5 flex gap-1.5 rounded-full bg-ink/80 p-1.5 backdrop-blur" role="group" aria-label="Car to drive">
@@ -147,14 +149,16 @@ function Drive({ model, setModel }) {
 
         {/* start, or the pad */}
         {!active ? (
-          <div className="absolute inset-x-0 bottom-20 flex flex-col items-center gap-3 md:bottom-8">
-            <button type="button" className="btn btn-hot !min-h-[60px] !px-8 text-[1.15rem] shadow-2xl" onClick={() => setActive(true)}>
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-                <path d="M4 2l12 7-12 7z" />
-              </svg>
-              Take the wheel
-            </button>
-            <p className="mono rounded-full bg-ink/75 px-3 py-1.5 text-paper">It is driving itself for now</p>
+          <div className="wrap pointer-events-none absolute inset-x-0 bottom-20 md:bottom-[clamp(5.5rem,14svh,9rem)]">
+            <div className="flex w-max flex-col items-center gap-3 max-md:mx-auto">
+              <button type="button" className="btn btn-hot pointer-events-auto !min-h-[64px] !px-9 text-[1.2rem] shadow-2xl" onClick={() => setActive(true)}>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                  <path d="M4 2l12 7-12 7z" />
+                </svg>
+                Take the wheel
+              </button>
+              <p className="mono rounded-full bg-ink/75 px-3 py-1.5 text-paper">It is driving itself for now</p>
+            </div>
           </div>
         ) : (
           <>
@@ -170,7 +174,7 @@ function Drive({ model, setModel }) {
               </div>
             </div>
             <div className="absolute inset-x-0 bottom-6 mx-auto hidden w-max items-center gap-3 rounded-full bg-ink/80 py-1.5 pl-4 pr-1.5 text-paper backdrop-blur md:flex">
-              <p className="mono">W A S D or arrows · Space to slide · collect the green cells</p>
+              <p className="mono">W A S D or arrows · Space to slide · one lap round the white line sets your time</p>
               <button type="button" className="min-h-[36px] rounded-full bg-white/15 px-3 text-[13px] font-bold hover:bg-white/25" onClick={() => setResetKey((n) => n + 1)}>Reset</button>
               <button type="button" className="min-h-[36px] rounded-full bg-paper px-3 text-[13px] font-bold text-ink" onClick={() => setActive(false)}>Stop (Esc)</button>
             </div>

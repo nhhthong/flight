@@ -99,7 +99,7 @@ Dry stone gardens, designed, built and kept. The first screen is a bed of gravel
 
 ### Zenkai: radio-controlled cars
 
-The first screen is a three.js yard. Press Take the wheel and drive the car with W A S D, the arrow keys or the on-screen pad: knock cones over, slide on the handbrake, collect the green cells. Each of the three models has its own speed and grip.
+The first screen is a three.js yard. Press Take the wheel and drive the car with W A S D, the arrow keys or the on-screen pad: knock cones over, slide on the handbrake, collect the green cells, and go round the white line to set a lap time. Each of the three models has its own speed and grip.
 
 <p>
   <img src="docs/screenshots/zenkai-hero.jpg" alt="Zenkai hero" width="49%" />
